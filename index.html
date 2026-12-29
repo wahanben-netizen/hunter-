@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>HUNTER</title>
+<meta name="build" content="20261229-2144">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -58,6 +59,7 @@ padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
 <header id="bar"><span id="mark">HUNTER</span>
   <span style="display:flex;align-items:center;gap:12px">
     <span id="sync" class="f">—</span>
+    <span id="ver" class="f" style="font-size:9.5px;color:var(--faint)"></span>
     <button id="thm" aria-label="تبديل السمة" style="padding:5px;line-height:0;border:1px solid var(--rule);border-radius:7px">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
         <circle id="thm_c" cx="12" cy="12" r="4.2"/><g id="thm_r"><path d="M12 2.6v2.1M12 19.3v2.1M2.6 12h2.1M19.3 12h2.1M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M18.7 5.3l-1.5 1.5M6.8 17.2l-1.5 1.5"/></g>
@@ -609,6 +611,8 @@ function noteEquity(eq,bal){
   return L[k];
 }
 function stamp(){
+  const bv=document.querySelector('meta[name=build]');
+  if(bv&&$("ver"))$("ver").textContent=bv.content;
   const age=LIVE?Math.round((Date.now()-LIVE)/1000):null;
   $("sync").textContent=(age!=null&&age<300?"● حيّ":"المسح "+SCAN.replace(" UTC",""));
   $("sync").style.color=(age!=null&&age<300)?C.up:"";
@@ -628,8 +632,20 @@ function stamp(){
     rebuild();render()},300000);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()});
   if("serviceWorker" in navigator){
-    navigator.serviceWorker.addEventListener("message",ev=>{if(ev.data&&ev.data.type==="reload")location.reload()});
-    navigator.serviceWorker.register("sw.js").then(reg=>{reg.update().catch(()=>{})}).catch(()=>{});
+    // تحديث ذاتي: نفحص عند كل فتح، ونعيد التحميل مرّة وحدة كي تتبدّل النسخة
+    let reloading=false;
+    const reloadOnce=()=>{ if(reloading)return; reloading=true;
+      try{ if(sessionStorage.getItem("hunter.reloaded")==="1")return; 
+           sessionStorage.setItem("hunter.reloaded","1"); }catch(e){}
+      location.reload(); };
+    navigator.serviceWorker.addEventListener("message",ev=>{if(ev.data&&ev.data.type==="reload")reloadOnce()});
+    navigator.serviceWorker.addEventListener("controllerchange",reloadOnce);
+    navigator.serviceWorker.register("sw.js").then(reg=>{
+      reg.update().catch(()=>{});
+      setInterval(()=>reg.update().catch(()=>{}),15*60*1000);
+      document.addEventListener("visibilitychange",()=>{if(!document.hidden)reg.update().catch(()=>{})});
+    }).catch(()=>{});
+    try{ if(document.visibilityState==="visible")sessionStorage.removeItem("hunter.reloaded"); }catch(e){}
   }
 })();
 </script>
