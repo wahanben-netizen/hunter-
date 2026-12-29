@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>HUNTER</title>
-<meta name="build" content="20261229-2144">
+<meta name="build" content="20261229-2203">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -36,14 +36,15 @@ padding:0 0 calc(64px + env(safe-area-inset-bottom)) 0;-webkit-font-smoothing:an
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 @keyframes rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
-#bar{animation:fade .22s ease-out both}
-#hero{animation:rise .34s cubic-bezier(.22,.9,.3,1) both .03s}
-#lim>div:nth-child(1){animation:rise .34s cubic-bezier(.22,.9,.3,1) both .10s}
-#lim>div:nth-child(2){animation:rise .34s cubic-bezier(.22,.9,.3,1) both .15s}
-#lim>div:nth-child(3){animation:rise .34s cubic-bezier(.22,.9,.3,1) both .20s}
-#cfg,#tabs{animation:rise .3s cubic-bezier(.22,.9,.3,1) both .22s}
-#rows{animation:fade .3s ease-out both .3s}
-#dock{animation:rise .3s cubic-bezier(.22,.9,.3,1) both .26s}
+body.go #bar{animation:fade .24s ease-out both}
+body.go #hero{animation:rise .40s cubic-bezier(.2,.9,.28,1) both .04s}
+body.go #lim>div:nth-child(1){animation:rise .40s cubic-bezier(.2,.9,.28,1) both .12s}
+body.go #lim>div:nth-child(2){animation:rise .40s cubic-bezier(.2,.9,.28,1) both .18s}
+body.go #lim>div:nth-child(3){animation:rise .40s cubic-bezier(.2,.9,.28,1) both .24s}
+body.go #cfg{animation:rise .34s cubic-bezier(.2,.9,.28,1) both .28s}
+body.go #tabs{animation:rise .34s cubic-bezier(.2,.9,.28,1) both .32s}
+body.go #rows{animation:fade .34s ease-out both .38s}
+body.go #dock{animation:rise .34s cubic-bezier(.2,.9,.28,1) both .34s}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -70,10 +71,17 @@ padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
 #hero{margin:12px auto 0;max-width:560px;padding:0 12px}
 .card{background:var(--ground);border:1px solid var(--rule);border-radius:16px;
 box-shadow:var(--deep);overflow:hidden}
-#top{padding:18px 18px 14px}
+#top{padding:16px 18px 14px}
+#thead{display:flex;align-items:center;gap:16px}
+#ring{flex:0 0 86px;width:86px;height:86px;position:relative}
+#ringc{display:block;width:86px;height:86px}
+#ringt{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+#ringt b{display:block;font:500 19px/1 "JetBrains Mono",monospace;color:var(--brass)}
+#ringt span{display:block;font-size:9.5px;color:var(--faint);margin-top:3px}
+#tnum{flex:1;min-width:0}
 #ph{font-size:12px;color:var(--dim);display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
 #ph b{font-weight:500;color:var(--ink)}
-#heq{font:500 42px/1.08 "JetBrains Mono",monospace;font-variant-numeric:tabular-nums;
+#heq{font:500 38px/1.08 "JetBrains Mono",monospace;font-variant-numeric:tabular-nums;
 letter-spacing:-.025em;direction:ltr;text-align:right;margin-top:6px}
 #heq small{font:400 17px/1 "JetBrains Mono",monospace;color:var(--dim)}
 #eqc{display:block;width:100%;margin-top:10px}
@@ -83,7 +91,7 @@ box-shadow:inset 0 1px 2px rgba(0,0,0,.18)}
 background:linear-gradient(180deg,#f4d470,var(--brass));box-shadow:0 0 6px rgba(214,174,46,.5)}
 #lim{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:9px auto 0;max-width:560px;padding:0 12px}
 #lim>div{background:var(--ground);border:1px solid var(--rule);border-radius:13px;
-box-shadow:var(--deep);padding:11px 11px 9px}
+box-shadow:var(--deep);padding:11px 11px 10px}
 #lim span{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--dim);line-height:1.3}
 #lim span u{display:block;width:18px;height:18px;flex:0 0 18px;background-size:contain;
 background-repeat:no-repeat;background-position:center;text-decoration:none;
@@ -91,14 +99,15 @@ filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
 #lim b{display:block;font:500 19px/1.3 "JetBrains Mono",monospace;font-variant-numeric:tabular-nums;
 direction:ltr;unicode-bidi:plaintext;margin-top:3px}
 #lim em{display:block;font:400 10.5px/1.4 "Rubik",sans-serif;font-style:normal;color:var(--faint)}
-#gauge{display:flex;height:4px;margin-top:6px;background:var(--panel);border-radius:3px;
-overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.18)}
-#gauge i{display:block;height:100%;border-radius:3px}
+.gz{display:block;width:100%;height:34px;margin-top:2px}
 </style>
 <section id="hero">
   <div class="card" id="top">
     <div id="ph"><span id="phl">—</span><span id="phd"></span></div>
-    <div id="heq">—</div>
+    <div id="thead">
+      <div id="tnum"><div id="heq">—</div></div>
+      <div id="ring"><canvas id="ringc"></canvas><div id="ringt"><div><b id="rpct">—</b><span>للهدف</span></div></div></div>
+    </div>
     <canvas id="eqc"></canvas>
     <div id="pbar"><i id="pfill"></i></div>
   </div>
@@ -301,6 +310,41 @@ function state(t){
   return o;
 }
 
+function ringDraw(pct){
+  const cv=$("ringc"); if(!cv)return;
+  const D=86,dpr=Math.min(2,devicePixelRatio||1);
+  cv.width=D*dpr;cv.height=D*dpr;
+  const g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,D,D);
+  const cx=D/2,cy=D/2,r=34,lw=9,a0=-Math.PI/2;
+  g.strokeStyle=C.panel;g.lineWidth=lw;g.lineCap="round";
+  g.beginPath();g.arc(cx,cy,r,0,6.2832);g.stroke();
+  const p=Math.max(0,Math.min(1,pct||0));
+  if(p>0.001){
+    const lg=g.createLinearGradient(0,cy-r,0,cy+r);
+    lg.addColorStop(0,"#f4d470"); lg.addColorStop(1,C.brass);
+    g.save(); g.shadowColor="rgba(214,174,46,.55)"; g.shadowBlur=9;
+    g.strokeStyle=lg;g.lineWidth=lw;g.lineCap="round";
+    g.beginPath();g.arc(cx,cy,r,a0,a0-6.2832*p,true);g.stroke(); g.restore();
+  }
+  $("rpct").textContent=Math.round(p*100)+"%";
+}
+function gaugeDraw(cv){
+  const p=Math.max(0,Math.min(1,parseFloat(cv.dataset.p)||0)), col=cv.dataset.c||C.brass;
+  const W=cv.clientWidth||90,Hh=34,dpr=Math.min(2,devicePixelRatio||1);
+  cv.width=W*dpr;cv.height=Hh*dpr;cv.style.height=Hh+"px";
+  const g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,Hh);
+  const cx=W/2,cy=Hh-7,r=Math.min(W/2-7,20),lw=7;
+  g.strokeStyle=C.panel;g.lineWidth=lw;g.lineCap="round";
+  g.beginPath();g.arc(cx,cy,r,Math.PI,2*Math.PI);g.stroke();
+  if(p>0.004){
+    // يتعمّر من اليمين لليسار، موافقةً لاتّجاه الواجهة
+    g.save();g.shadowColor=col;g.shadowBlur=7;
+    g.strokeStyle=col;g.lineWidth=lw;g.lineCap="round";
+    g.beginPath();g.arc(cx,cy,r,2*Math.PI,2*Math.PI-Math.PI*p,true);g.stroke();g.restore();
+    const a=2*Math.PI-Math.PI*p, ex=cx+Math.cos(a)*r, ey=cy+Math.sin(a)*r;
+    g.fillStyle=C.ground;g.beginPath();g.arc(ex,ey,2.3,0,6.3);g.fill();
+  }
+}
 function equityCurve(){
   const cv=$("eqc"); if(!JR||!JR.days){cv.style.display="none";return}
   const ks=Object.keys(JR.days).sort(); if(ks.length<1){cv.style.display="none";return}
@@ -437,11 +481,13 @@ function render(){
   $("heq").style.color=eq>=acc?C.ink:C.down;
   const prog=tgt?Math.max(0,Math.min(1,(eq-acc)/(tgt-acc))):0;
   $("pfill").style.width=(prog*100).toFixed(1)+"%";
-  $("pbar").style.display=tgt?"":"none";
+  $("pbar").style.display="none";
+  ringDraw(prog);
   equityCurve();
+  requestAnimationFrame(()=>document.querySelectorAll(".gz").forEach(gaugeDraw));
   const toFloor=eq-floor, floorPct=Math.max(0,Math.min(1,toFloor/(acc*0.10)));
   const dayLeft=dayCap-dayLoss, dayPct=Math.max(0,Math.min(1,dayLoss/dayCap));
-  const bar=(pct,col)=>`<div id="gauge"><i style="width:${(pct*100).toFixed(0)}%;background:${col}"></i></div>`;
+  const bar=(pct,col)=>`<canvas class="gz" data-p="${pct.toFixed(4)}" data-c="${col}"></canvas>`;
   $("lim").innerHTML=
     `<div><span><u style="background-image:url(ui/floor.png)"></u>للأرضية ${esc(Math.round(floor).toLocaleString("en-US"))}</span>`+
       `<b style="color:${toFloor<acc*0.03?C.down:C.ink}">${esc(usd(toFloor))}</b>`+
@@ -626,6 +672,7 @@ function stamp(){
     const mt=document.querySelector('meta[name=theme-color]'); if(mt)mt.content="#0f1319";}
   loadLocal(); loadCfg(); render();
   await loadSignals(); await loadMarket(); await loadJournal(); rebuild(); render(); stamp();
+  requestAnimationFrame(()=>document.body.classList.add("go"));
   tick();
   setInterval(tick,45000);
   setInterval(async()=>{await loadSignals();await loadMarket();await loadJournal();
