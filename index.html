@@ -318,31 +318,39 @@ function render(){
       expo+=s.beHit?0:(t["risk$"]||0);}
     else nWait++});
   const P=PHASE[CFG.ph]||PHASE["1"];
-  const bal=CFG.acc+w+l, eq=bal+fl;
-  const floor=CFG.acc*0.90, dayCap=CFG.acc*0.05;
+  const SRV=!!JR;
+  const acc=SRV?JR.account:CFG.acc;
+  const bal=SRV?JR.balance:(CFG.acc+w+l), eq=bal+fl;
+  const floor=SRV?JR.floor:acc*0.90, dayCap=SRV?JR.day_cap:acc*0.05;
   const D=noteEquity(eq,bal);
-  const dayLoss=Math.max(0,D.open-D.min);
-  const tgt=P.t!=null?CFG.acc*(1+P.t):null;
+  const today=cetDay();
+  const SD=SRV&&JR.days?JR.days[today]:null;
+  const dayLoss=SD?Math.max(0,SD.open-Math.min(SD.min,eq)):Math.max(0,D.open-D.min);
+  const tgt=SRV?JR.target:(P.t!=null?CFG.acc*(1+P.t):null);
   $("phl").innerHTML=`<b>${esc(P.n)}</b>`+(P.t!=null?` · الهدف +${Math.round(P.t*100)}%`:"");
-  $("phd").textContent=`${nw+nl} مغلقة · ${nLive} تخدم`;
+  $("phd").innerHTML=SRV
+    ? `<b style="color:${JR.verdict==="نجح"?C.up:(JR.verdict==="يخدم"?C.ink:C.down)}">${esc(JR.verdict)}</b>`+
+      ` · ${JR.n_closed} مغلقة · ${JR.n_open} تخدم`+(JR.win_rate!=null?` · ${JR.win_rate}% فوز`:"")+
+      ` · تراجع ${JR.max_dd_pct}%`
+    : `${nw+nl} مغلقة · ${nLive} تخدم`;
   $("heq").innerHTML=`${esc(Math.round(eq).toLocaleString("en-US"))}`+
     (tgt?` <small>/ ${esc(Math.round(tgt).toLocaleString("en-US"))}</small>`:"");
-  $("heq").style.color=eq>=CFG.acc?C.ink:C.down;
-  const prog=tgt?Math.max(0,Math.min(1,(eq-CFG.acc)/(tgt-CFG.acc))):0;
+  $("heq").style.color=eq>=acc?C.ink:C.down;
+  const prog=tgt?Math.max(0,Math.min(1,(eq-acc)/(tgt-acc))):0;
   $("pfill").style.width=(prog*100).toFixed(1)+"%";
   $("pbar").style.display=tgt?"":"none";
-  const toFloor=eq-floor, floorPct=Math.max(0,Math.min(1,toFloor/(CFG.acc*0.10)));
+  const toFloor=eq-floor, floorPct=Math.max(0,Math.min(1,toFloor/(acc*0.10)));
   const dayLeft=dayCap-dayLoss, dayPct=Math.max(0,Math.min(1,dayLoss/dayCap));
   const bar=(pct,col)=>`<div id="gauge"><i style="width:${(pct*100).toFixed(0)}%;background:${col}"></i></div>`;
   $("lim").innerHTML=
     `<div><span>للأرضية ${esc(Math.round(floor).toLocaleString("en-US"))}</span>`+
-      `<b style="color:${toFloor<CFG.acc*0.03?C.down:C.ink}">${esc(usd(toFloor))}</b>`+
-      `<em>${(floorPct*100).toFixed(0)}% من المتنفّس</em>${bar(floorPct,toFloor<CFG.acc*0.03?C.down:C.up)}</div>`+
+      `<b style="color:${toFloor<acc*0.03?C.down:C.ink}">${esc(usd(toFloor))}</b>`+
+      `<em>${(floorPct*100).toFixed(0)}% من المتنفّس</em>${bar(floorPct,toFloor<acc*0.03?C.down:C.up)}</div>`+
     `<div><span>خسارة اليوم / ${esc(Math.round(dayCap))}</span>`+
       `<b style="color:${dayPct>0.6?C.down:C.ink}">${esc(dayLoss?("−"+Math.round(dayLoss)):"0")}</b>`+
       `<em>باقي ${esc(Math.round(dayLeft))}$</em>${bar(dayPct,dayPct>0.6?C.down:C.brass)}</div>`+
     `<div><span>معرّض الآن</span><b style="color:${expo>CFG.acc*0.08?C.down:C.ink}">${esc(Math.round(expo))}</b>`+
-      `<em>${nLive} صفقة · ${(100*expo/CFG.acc).toFixed(1)}%</em>${bar(Math.min(1,expo/(CFG.acc*0.10)),expo>CFG.acc*0.08?C.down:C.brass)}</div>`;
+      `<em>${nLive} صفقة · ${(100*expo/acc).toFixed(1)}%</em>${bar(Math.min(1,expo/(acc*0.10)),expo>acc*0.08?C.down:C.brass)}</div>`;
   $("n1").textContent=nLive+nWait||"";$("n2").textContent=nSig||"";$("n3").textContent=nw+nl||"";
   const pick=TR.filter(t=>{const s=state(t);
     if(TAB==="done")return s.done&&t.mine;
@@ -447,6 +455,11 @@ async function loadSignals(){
     BASE=fromSignals(j.signals||[]); SCAN=j.updated||"—"; merge(); applyRisk(); return true}
   catch(e){return false}
 }
+let JR=null;
+async function loadJournal(){
+  try{const r=await fetch("journal.json?t="+Date.now(),{cache:"no-store"});
+    if(r.ok)JR=await r.json()}catch(e){}
+}
 async function loadMarket(){
   try{const r=await fetch("market.json?t="+Date.now(),{cache:"no-store"});
     if(!r.ok)return; const j=await r.json(); MK=j.series||{}}catch(e){}
@@ -484,10 +497,10 @@ function stamp(){
 
 (async()=>{
   loadLocal(); loadCfg(); render();
-  await loadSignals(); await loadMarket(); applyRisk(); render(); stamp();
+  await loadSignals(); await loadMarket(); await loadJournal(); applyRisk(); render(); stamp();
   tick();
   setInterval(tick,45000);
-  setInterval(async()=>{await loadSignals();await loadMarket();
+  setInterval(async()=>{await loadSignals();await loadMarket();await loadJournal();
     TR.forEach(t=>{if(PRICE[t.sym]!=null)t.price=PRICE[t.sym]});render()},300000);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()});
   if("serviceWorker" in navigator){
