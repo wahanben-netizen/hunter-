@@ -81,8 +81,9 @@ font:500 14px/1.2 "IBM Plex Mono",monospace;direction:ltr;text-align:start}
   <div><label>المخاطرة الأساس (%)</label><input id="c_rsk" inputmode="decimal" value="0.8"></div>
 </section>
 <nav id="tabs">
-  <button data-t="live" aria-selected="true">الصفقات<b id="n1"></b></button>
-  <button data-t="done" aria-selected="false">السجلّ<b id="n2"></b></button>
+  <button data-t="mine" aria-selected="true">صفقاتي<b id="n1"></b></button>
+  <button data-t="sig" aria-selected="false">الإشارات<b id="n2"></b></button>
+  <button data-t="done" aria-selected="false">السجلّ<b id="n3"></b></button>
 </nav>
 
 <style>
@@ -176,7 +177,7 @@ border-top:1px solid var(--rule);display:flex;padding:0 16px calc(8px + env(safe
 <script>
 const C={up:"#0e7a3c",down:"#c0291f",brass:"#8a6a06",dim:"#5c6672",faint:"#949da7",rule:"#e2e6ea",ink:"#15181c"};
 const GL={running:["●",C.brass,"تخدم"],waiting:["○",C.dim,"تنتظر"],stop:["✕",C.down,"وقف"],target:["✓",C.up,"هدف"]};
-let TR=[],MK={},SEL=null,EDIT=null,TAB="live",BASE=[],LOCAL={};
+let TR=[],MK={},SEL=null,EDIT=null,TAB="mine",BASE=[],LOCAL={};
 const LK="hunter.local.v1";
 function loadLocal(){try{LOCAL=JSON.parse(localStorage.getItem(LK)||"{}")}catch(e){LOCAL={}}}
 function saveLocal(){try{localStorage.setItem(LK,JSON.stringify(LOCAL))}catch(e){warn("الهاتف ما خلّاش يحفظ.")}}
@@ -288,17 +289,22 @@ function openSheet(id){
   if(s.auto==="stop")n.push(['x','ضرب الوقف. ثبّت النتيجة باش تدخل في السجلّ.']);
   if(s.auto==="target")n.push(['w','ضرب الهدف. ثبّت النتيجة باش تدخل في السجلّ.']);
   $("notes").innerHTML=n.map(([c,x])=>`<div class="note ${c}">${esc(x)}</div>`).join("");
-  $("sacts").innerHTML=`<button id="ed">تعديل</button>`+
-    ((s.done&&t.status!=="closed")||s.live?`<button class="k" id="fin">ثبّت النتيجة</button>`:"");
+  $("sacts").innerHTML=(t.mine?`<button id="drop">ماشي تاعي</button>`:`<button class="k" id="take">أخذتها</button>`)+
+    `<button id="ed">تعديل</button>`+
+    (t.mine&&((s.done&&t.status!=="closed")||s.live)?`<button class="k" id="fin">ثبّت النتيجة</button>`:"");
   $("ed").onclick=()=>{closeSheet();openForm(t)};
+  if($("take"))$("take").onclick=()=>{save({...t,mine:true});TAB="mine";
+    $("tabs").querySelectorAll("button").forEach(x=>x.setAttribute("aria-selected",String(x.dataset.t==="mine")));render()};
+  if($("drop"))$("drop").onclick=()=>{save({...t,mine:false});closeSheet()};
   if($("fin"))$("fin").onclick=()=>{save({...t,status:"closed",exitR:s.R!=null?+s.R.toFixed(3):0,
     exitWhy:(GL[s.auto]||["","","يدوي"])[2]});closeSheet()};
 }
 function closeSheet(){$("sheet").classList.remove("on");$("sheet").setAttribute("aria-hidden","true")}
 
 function render(){
-  let w=0,l=0,fl=0,nw=0,nl=0,nLive=0,nWait=0;
+  let w=0,l=0,fl=0,nw=0,nl=0,nLive=0,nWait=0,nSig=0;
   TR.forEach(t=>{const s=state(t);
+    if(!t.mine){if(!s.done)nSig++;return}
     if(s.done){if(s.R>=0){nw++;if(s.usd!=null)w+=s.usd}else{nl++;if(s.usd!=null)l+=s.usd}}
     else if(s.live){nLive++;if(s.usd!=null)fl+=s.usd}
     else nWait++});
@@ -313,12 +319,17 @@ function render(){
     `<span>الصفقات <b>${nw+nl}</b></span>`+
     `<span>الفوز <b>${(nw+nl)?Math.round(100*nw/(nw+nl))+"%":"—"}</b></span>`+
     `<span>تخدم <b>${nLive}</b></span><span>تنتظر <b>${nWait}</b></span>`;
-  $("n1").textContent=nLive+nWait||"";$("n2").textContent=nw+nl||"";
-  const pick=TR.filter(t=>{const s=state(t);return TAB==="live"?!s.done:s.done});
+  $("n1").textContent=nLive+nWait||"";$("n2").textContent=nSig||"";$("n3").textContent=nw+nl||"";
+  const pick=TR.filter(t=>{const s=state(t);
+    if(TAB==="done")return s.done&&t.mine;
+    if(TAB==="mine")return t.mine&&!s.done;
+    return !t.mine&&!s.done;});
   const rank={running:0,waiting:1,stop:2,target:2};
   pick.sort((a,b)=>{const A=state(a),B=state(b);
     return (rank[A.auto]??3)-(rank[B.auto]??3)||String(a.sym).localeCompare(String(b.sym))});
-  if(!pick.length){$("rows").innerHTML=`<div class="none">${TAB==="live"?"ما كاين حتى صفقة حيّة.":"السجلّ خاوي."}</div>`}
+  if(!pick.length){$("rows").innerHTML=`<div class="none">${
+    TAB==="mine"?"ما دخلت في حتى صفقة. روح لـ«الإشارات» واختار وحدة."
+    :TAB==="sig"?"ما كاينش إشارات حيّة ضرك.":"السجلّ خاوي."}</div>`}
   else $("rows").innerHTML=pick.map(t=>{const s=state(t);
     const [gl,gc,gt]=GL[s.auto]||["·",C.faint,"—"];
     const big=s.done||s.live?usd(s.usd):(s.toEntry!=null?s.toEntry.toFixed(2)+"%":"—");
@@ -371,7 +382,7 @@ $("save").onclick=async()=>{
   const id=EDIT||("t"+Date.now().toString(36));
   const prev=TR.find(x=>x.id===id);
   const t={id,sym,tf:$("f_tf").value,dir:$("f_dir").value,status:prev?prev.status:"pending",
-    entry:e,stop:s,target:g,price:num($("f_p").value),risk$:num($("f_r").value),manualRisk:num($("f_r").value)!=null,barsLeft:num($("f_b").value),weight:prev?prev.weight:1};
+    entry:e,stop:s,target:g,price:num($("f_p").value),risk$:num($("f_r").value),manualRisk:num($("f_r").value)!=null,mine:(prev?prev.mine:true),barsLeft:num($("f_b").value),weight:prev?prev.weight:1};
   const av=($("f_a").value||"").trim();
   if(av){const ms=Date.parse(av.replace(" ","T")+(/[Zz+]/.test(av)?"":"Z"));if(isFinite(ms))t.armedAt=Math.round(ms/1000)}
   else if(prev&&prev.armedAt)t.armedAt=prev.armedAt;
