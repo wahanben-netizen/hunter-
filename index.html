@@ -42,44 +42,51 @@ padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
 <header id="bar"><span id="mark">HUNTER</span><span id="sync" class="f">—</span></header>
 
 <style>
-#hero{padding:26px 16px 20px;border-bottom:1px solid var(--rule)}
-#hlab{font-size:12px;color:var(--dim);margin-bottom:2px}
-#hnet{font:500 46px/1.05 "IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;
-letter-spacing:-.02em;direction:ltr;text-align:right;unicode-bidi:plaintext}
-#hsplit{display:flex;gap:28px;margin-top:16px}
-#hsplit>div{min-width:0}
-#hsplit span{display:block;font-size:11.5px;color:var(--dim)}
-#hsplit b{font:500 17px/1.3 "IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:plaintext}
-#hmeta{display:flex;gap:28px;margin-top:14px;padding-top:13px;border-top:1px solid var(--rule)}
-#hmeta span{font-size:11.5px;color:var(--dim)}
-#hmeta b{font-weight:500;color:var(--ink)}
+#hero{padding:20px 16px 16px;border-bottom:1px solid var(--rule);max-width:560px;margin-inline:auto}
+#ph{font-size:12px;color:var(--dim);display:flex;justify-content:space-between;align-items:baseline}
+#ph b{font-weight:500;color:var(--ink)}
+#heq{font:500 40px/1.1 "IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;
+letter-spacing:-.02em;direction:ltr;text-align:right;margin-top:4px}
+#heq small{font:400 17px/1 "IBM Plex Mono",monospace;color:var(--dim)}
+#pbar{height:5px;background:var(--panel);border-radius:0;margin-top:13px;overflow:hidden}
+#pbar i{display:block;height:100%;background:var(--brass);width:0}
+#lim{display:flex;gap:0;margin-top:16px;border-top:1px solid var(--rule)}
+#lim>div{flex:1;padding:11px 0 0;border-inline-start:1px solid var(--rule);padding-inline-start:14px}
+#lim>div:first-child{border-inline-start:0;padding-inline-start:0}
+#lim span{display:block;font-size:11.5px;color:var(--dim)}
+#lim b{font:500 18px/1.25 "IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:plaintext}
+#lim em{display:block;font:400 11px/1.4 "IBM Plex Sans Arabic",sans-serif;font-style:normal;color:var(--faint)}
+#gauge{display:flex;height:3px;margin-top:6px;background:var(--panel)}
+#gauge i{display:block;height:100%}
 </style>
 <section id="hero">
-  <div id="hlab">الصافي</div>
-  <div id="hnet">—</div>
-  <div id="hsplit"></div>
-  <div id="hmeta"></div>
+  <div id="ph"><span id="phl">—</span><span id="phd"></span></div>
+  <div id="heq">—</div>
+  <div id="pbar"><i id="pfill"></i></div>
+  <div id="lim"></div>
 </section>
-
-<style>
-#tabs{display:flex;border-bottom:1px solid var(--rule);position:sticky;top:0;background:var(--ground);z-index:15}
-#tabs button{flex:1;padding:13px 0;font-size:13.5px;color:var(--dim);border-bottom:2px solid transparent}
-#tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--brass)}
-#tabs b{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--faint);margin-inline-start:5px}
-</style>
 <style>
 #cfg{display:flex;gap:0;border-bottom:1px solid var(--rule);max-width:560px;margin-inline:auto}
 #cfg div{flex:1;padding:9px 16px;border-inline-start:1px solid var(--rule)}
 #cfg div:first-child{border-inline-start:0}
 #cfg label{display:block;font-size:11px;color:var(--dim)}
+#cfg select{width:100%;border:0;background:none;color:var(--ink);padding:2px 0;font:500 13px/1.2 "IBM Plex Sans Arabic",sans-serif}
 #cfg input{width:100%;border:0;background:none;color:var(--ink);padding:2px 0;
 font:500 14px/1.2 "IBM Plex Mono",monospace;direction:ltr;text-align:start}
 #cfg input:focus{outline:2px solid var(--brass);outline-offset:2px}
 </style>
 <section id="cfg">
-  <div><label>حجم الحساب ($)</label><input id="c_acc" inputmode="decimal" value="10000"></div>
-  <div><label>المخاطرة الأساس (%)</label><input id="c_rsk" inputmode="decimal" value="0.8"></div>
+  <div><label>حجم التحدي ($)</label><input id="c_acc" inputmode="decimal" value="10000"></div>
+  <div><label>المرحلة</label><select id="c_ph"><option value="1">1 — هدف 10%</option><option value="2">2 — هدف 5%</option><option value="f">ممول</option></select></div>
+  <div><label>المخاطرة (%)</label><input id="c_rsk" inputmode="decimal" value="1.5"></div>
 </section>
+<style>
+#tabs{display:flex;border-bottom:1px solid var(--rule);position:sticky;top:0;background:var(--ground);z-index:15;
+max-width:560px;margin-inline:auto}
+#tabs button{flex:1;padding:13px 0;font-size:13.5px;color:var(--dim);border-bottom:2px solid transparent}
+#tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--brass)}
+#tabs b{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--faint);margin-inline-start:5px}
+</style>
 <nav id="tabs">
   <button data-t="mine" aria-selected="true">صفقاتي<b id="n1"></b></button>
   <button data-t="sig" aria-selected="false">الإشارات<b id="n2"></b></button>
@@ -308,17 +315,32 @@ function render(){
     if(s.done){if(s.R>=0){nw++;if(s.usd!=null)w+=s.usd}else{nl++;if(s.usd!=null)l+=s.usd}}
     else if(s.live){nLive++;if(s.usd!=null)fl+=s.usd}
     else nWait++});
-  const net=w+l;
-  $("hnet").textContent=usd(net);
-  $("hnet").style.color=(nw+nl)===0?C.dim:(net>=0?C.up:C.down);
-  $("hsplit").innerHTML=
-    `<div><span>ربح محقّق</span><b style="color:${C.up}">${esc(usd(w))}</b></div>`+
-    `<div><span>خسارة محقّقة</span><b style="color:${C.down}">${esc(usd(l))}</b></div>`+
-    `<div><span>عائم</span><b style="color:${fl>=0?C.up:C.down}">${esc(usd(fl))}</b></div>`;
-  $("hmeta").innerHTML=
-    `<span>الصفقات <b>${nw+nl}</b></span>`+
-    `<span>الفوز <b>${(nw+nl)?Math.round(100*nw/(nw+nl))+"%":"—"}</b></span>`+
-    `<span>تخدم <b>${nLive}</b></span><span>تنتظر <b>${nWait}</b></span>`;
+  const P=PHASE[CFG.ph]||PHASE["1"];
+  const bal=CFG.acc+w+l, eq=bal+fl;
+  const floor=CFG.acc*0.90, dayCap=CFG.acc*0.05;
+  const D=noteEquity(eq,bal);
+  const dayLoss=Math.max(0,D.open-D.min);
+  const tgt=P.t!=null?CFG.acc*(1+P.t):null;
+  $("phl").innerHTML=`<b>${esc(P.n)}</b>`+(P.t!=null?` · الهدف +${Math.round(P.t*100)}%`:"");
+  $("phd").textContent=`${nw+nl} مغلقة · ${nLive} تخدم`;
+  $("heq").innerHTML=`${esc(Math.round(eq).toLocaleString("en-US"))}`+
+    (tgt?` <small>/ ${esc(Math.round(tgt).toLocaleString("en-US"))}</small>`:"");
+  $("heq").style.color=eq>=CFG.acc?C.ink:C.down;
+  const prog=tgt?Math.max(0,Math.min(1,(eq-CFG.acc)/(tgt-CFG.acc))):0;
+  $("pfill").style.width=(prog*100).toFixed(1)+"%";
+  $("pbar").style.display=tgt?"":"none";
+  const toFloor=eq-floor, floorPct=Math.max(0,Math.min(1,toFloor/(CFG.acc*0.10)));
+  const dayLeft=dayCap-dayLoss, dayPct=Math.max(0,Math.min(1,dayLoss/dayCap));
+  const bar=(pct,col)=>`<div id="gauge"><i style="width:${(pct*100).toFixed(0)}%;background:${col}"></i></div>`;
+  $("lim").innerHTML=
+    `<div><span>للأرضية ${esc(Math.round(floor).toLocaleString("en-US"))}</span>`+
+      `<b style="color:${toFloor<CFG.acc*0.03?C.down:C.ink}">${esc(usd(toFloor))}</b>`+
+      `<em>${(floorPct*100).toFixed(0)}% من المتنفّس</em>${bar(floorPct,toFloor<CFG.acc*0.03?C.down:C.up)}</div>`+
+    `<div><span>خسارة اليوم / ${esc(Math.round(dayCap))}</span>`+
+      `<b style="color:${dayPct>0.6?C.down:C.ink}">${esc(dayLoss?("−"+Math.round(dayLoss)):"0")}</b>`+
+      `<em>باقي ${esc(Math.round(dayLeft))}$</em>${bar(dayPct,dayPct>0.6?C.down:C.brass)}</div>`+
+    `<div><span>الفوز</span><b>${(nw+nl)?Math.round(100*nw/(nw+nl))+"%":"—"}</b>`+
+      `<em>عائم ${esc(usd(fl))}</em></div>`;
   $("n1").textContent=nLive+nWait||"";$("n2").textContent=nSig||"";$("n3").textContent=nw+nl||"";
   const pick=TR.filter(t=>{const s=state(t);
     if(TAB==="done")return s.done&&t.mine;
@@ -391,16 +413,20 @@ $("save").onclick=async()=>{
 };
 $("del").onclick=()=>{if(!EDIT)return;remove(EDIT);closeForm();closeSheet();SEL=null};
 
-const CFG={acc:10000,rsk:0.8};
+const CFG={acc:10000,rsk:1.5,ph:"1"};
+const PHASE={"1":{t:0.10,n:"المرحلة 1",r:1.5},"2":{t:0.05,n:"المرحلة 2",r:2.0},"f":{t:null,n:"الحساب الممول",r:1.5}};
 function loadCfg(){try{const j=JSON.parse(localStorage.getItem("hunter.cfg")||"{}");
-  if(j.acc)CFG.acc=j.acc; if(j.rsk)CFG.rsk=j.rsk}catch(e){}
-  $("c_acc").value=CFG.acc; $("c_rsk").value=CFG.rsk;}
-function saveCfg(){CFG.acc=num($("c_acc").value)||10000;CFG.rsk=num($("c_rsk").value)||0.8;
+  if(j.acc)CFG.acc=j.acc; if(j.rsk)CFG.rsk=j.rsk; if(j.ph)CFG.ph=j.ph}catch(e){}
+  $("c_acc").value=CFG.acc; $("c_rsk").value=CFG.rsk; $("c_ph").value=CFG.ph;}
+function saveCfg(){const oldph=CFG.ph;
+  CFG.acc=num($("c_acc").value)||10000;CFG.ph=$("c_ph").value;
+  if(CFG.ph!==oldph){CFG.rsk=PHASE[CFG.ph].r;$("c_rsk").value=CFG.rsk}
+  else CFG.rsk=num($("c_rsk").value)||1.5;
   try{localStorage.setItem("hunter.cfg",JSON.stringify(CFG))}catch(e){}
   applyRisk();render();}
 function applyRisk(){TR.forEach(t=>{if(t.manualRisk)return;
   t["risk$"]=Math.round(CFG.acc*(CFG.rsk/100)*(t.weight??1))});}
-$("c_acc").onchange=saveCfg; $("c_rsk").onchange=saveCfg;
+$("c_acc").onchange=saveCfg; $("c_rsk").onchange=saveCfg; $("c_ph").onchange=saveCfg;
 
 function fromSignals(list){
   return list.map(x=>({id:x.id,sym:x.sym,tf:x.tf,dir:x.dir,status:x.status,
@@ -432,6 +458,16 @@ async function tick(){
   stamp();
 }
 const PRICE={};
+const DK="hunter.days.v1";
+function cetDay(ts){const d=new Date((ts||Date.now())-(-60*60*1000));return d.toISOString().slice(0,10)}
+function dayLog(){try{return JSON.parse(localStorage.getItem(DK)||"{}")}catch(e){return {}}}
+function noteEquity(eq,bal){
+  const k=cetDay(),L=dayLog();
+  if(!L[k])L[k]={open:bal,min:eq,max:eq};
+  L[k].min=Math.min(L[k].min,eq); L[k].max=Math.max(L[k].max,eq);
+  try{localStorage.setItem(DK,JSON.stringify(L))}catch(e){}
+  return L[k];
+}
 function stamp(){
   const age=LIVE?Math.round((Date.now()-LIVE)/1000):null;
   $("sync").textContent=(age!=null&&age<300?"● حيّ":"المسح "+SCAN.replace(" UTC",""));
