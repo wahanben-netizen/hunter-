@@ -65,7 +65,9 @@ letter-spacing:-.02em;direction:ltr;text-align:right;margin-top:4px}
 #lim{display:flex;gap:0;margin-top:16px;border-top:1px solid var(--rule)}
 #lim>div{flex:1;padding:11px 0 0;border-inline-start:1px solid var(--rule);padding-inline-start:14px}
 #lim>div:first-child{border-inline-start:0;padding-inline-start:0}
-#lim span{display:block;font-size:11.5px;color:var(--dim)}
+#lim span{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--dim)}
+#lim span u{display:block;width:17px;height:17px;flex:0 0 17px;background-size:contain;
+background-repeat:no-repeat;background-position:center;text-decoration:none}
 #lim b{font:500 18px/1.25 "JetBrains Mono",monospace;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:plaintext}
 #lim em{display:block;font:400 11px/1.4 "Rubik",sans-serif;font-style:normal;color:var(--faint)}
 #gauge{display:flex;height:3px;margin-top:6px;background:var(--panel)}
@@ -97,22 +99,27 @@ font:500 14px/1.2 "JetBrains Mono",monospace;direction:ltr;text-align:start}
 <style>
 #tabs{display:flex;border-bottom:1px solid var(--rule);position:sticky;top:0;background:var(--ground);z-index:15;
 max-width:560px;margin-inline:auto}
-#tabs button{flex:1;padding:13px 0;font-size:13.5px;color:var(--dim);border-bottom:2px solid transparent}
+#tabs button{flex:1;padding:10px 0 9px;font-size:12.5px;color:var(--dim);border-bottom:2px solid transparent;
+display:flex;flex-direction:column;align-items:center;gap:3px}
+#tabs i{display:block;width:22px;height:22px;background-size:contain;background-repeat:no-repeat;
+background-position:center;opacity:.55;filter:grayscale(.45)}
+#tabs button[aria-selected=true] i{opacity:1;filter:none}
+#tabs span{display:flex;align-items:baseline;gap:4px}
 #tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--brass)}
 #tabs b{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--faint);margin-inline-start:5px}
 </style>
 <nav id="tabs">
-  <button data-t="mine" aria-selected="true">صفقاتي<b id="n1"></b></button>
-  <button data-t="sig" aria-selected="false">قبل البداية<b id="n2"></b></button>
-  <button data-t="done" aria-selected="false">السجلّ<b id="n3"></b></button>
+  <button data-t="mine" aria-selected="true"><i style="background-image:url(ui/candle.png)"></i><span>صفقاتي<b id="n1"></b></span></button>
+  <button data-t="sig" aria-selected="false"><i style="background-image:url(ui/clock.png)"></i><span>قبل البداية<b id="n2"></b></span></button>
+  <button data-t="done" aria-selected="false"><i style="background-image:url(ui/arch.png)"></i><span>السجلّ<b id="n3"></b></span></button>
 </nav>
 
 <style>
-#rows .r{display:grid;grid-template-columns:3px 1fr auto;gap:13px;align-items:center;
-padding:13px 16px;border-bottom:1px solid var(--rule);cursor:pointer;width:100%;text-align:start}
+#rows .r{display:grid;grid-template-columns:26px 1fr auto;gap:13px;align-items:center;
+padding:12px 16px;border-bottom:1px solid var(--rule);cursor:pointer;width:100%;text-align:start}
 #rows .r:active{background:var(--panel)}
 #rows .r:nth-child(even){background:var(--panel)}
-.gl{display:block;width:3px;height:28px;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.04)}
+.gl{display:block;width:26px;height:26px;background-size:contain;background-repeat:no-repeat;background-position:center}
 .sym{font-weight:500;letter-spacing:.01em}
 .tf{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--faint);margin-inline-start:7px}
 .st{display:block;font-size:11.5px;color:var(--dim);margin-top:1px}
@@ -207,7 +214,8 @@ function setTheme(t){document.documentElement.setAttribute("data-theme",t);
   if(cc){cc.setAttribute("r",dark?"8.5":"4.2");cc.setAttribute("fill",dark?"currentColor":"none");}
   if(rr2)rr2.style.display=dark?"none":"";
   readTheme(); render(); if(SEL&&$("sheet").classList.contains("on")){const t2=TR.find(x=>x.id===SEL);if(t2)chart(t2,state(t2))}}
-const GL={closed:["",C.dim,"مغلقة"],running:["",C.brass,"تخدم"],waiting:["",C.faint,"تنتظر"],stop:["",C.down,"ضرب الوقف"],target:["",C.up,"ضرب الهدف"]};
+const GL={closed:["arch",C.dim,"مغلقة"],running:["run",C.brass,"تخدم"],
+  waiting:["wait",C.faint,"تنتظر"],stop:["stop",C.down,"ضرب الوقف"],target:["tgt",C.up,"ضرب الهدف"]};
 let TR=[],MK={},SEL=null,EDIT=null,TAB="mine",BASE=[],LOCAL={};
 const LK="hunter.local.v1";
 function loadLocal(){try{LOCAL=JSON.parse(localStorage.getItem(LK)||"{}")}catch(e){LOCAL={}}}
@@ -395,13 +403,13 @@ function render(){
   const dayLeft=dayCap-dayLoss, dayPct=Math.max(0,Math.min(1,dayLoss/dayCap));
   const bar=(pct,col)=>`<div id="gauge"><i style="width:${(pct*100).toFixed(0)}%;background:${col}"></i></div>`;
   $("lim").innerHTML=
-    `<div><span>للأرضية ${esc(Math.round(floor).toLocaleString("en-US"))}</span>`+
+    `<div><span><u style="background-image:url(ui/floor.png)"></u>للأرضية ${esc(Math.round(floor).toLocaleString("en-US"))}</span>`+
       `<b style="color:${toFloor<acc*0.03?C.down:C.ink}">${esc(usd(toFloor))}</b>`+
       `<em>${(floorPct*100).toFixed(0)}% من المتنفّس</em>${bar(floorPct,toFloor<acc*0.03?C.down:C.up)}</div>`+
-    `<div><span>خسارة اليوم / ${esc(Math.round(dayCap))}</span>`+
+    `<div><span><u style="background-image:url(ui/day.png)"></u>اليوم / ${esc(Math.round(dayCap))}</span>`+
       `<b style="color:${dayPct>0.6?C.down:C.ink}">${esc(dayLoss?("−"+Math.round(dayLoss)):"0")}</b>`+
       `<em>باقي ${esc(Math.round(dayLeft))}$</em>${bar(dayPct,dayPct>0.6?C.down:C.brass)}</div>`+
-    `<div><span>معرّض الآن</span><b style="color:${expo>CFG.acc*0.08?C.down:C.ink}">${esc(Math.round(expo))}</b>`+
+    `<div><span><u style="background-image:url(ui/expo.png)"></u>معرّض الآن</span><b style="color:${expo>CFG.acc*0.08?C.down:C.ink}">${esc(Math.round(expo))}</b>`+
       `<em>${nLive} صفقة · ${(100*expo/acc).toFixed(1)}%</em>${bar(Math.min(1,expo/(acc*0.10)),expo>acc*0.08?C.down:C.brass)}</div>`;
   $("n1").textContent=nLive+nWait||"";$("n2").textContent=nSig||"";$("n3").textContent=nw+nl||"";
   const pick=TR.filter(t=>{const s=state(t);
@@ -415,12 +423,12 @@ function render(){
     TAB==="mine"?"ما جات حتى إشارة من وقت بدايتك. التطبيق يدخّلها وحده كي تجي."
     :TAB==="sig"?"ما كاين حتى إشارة قبل تاريخ بدايتك.":"السجلّ خاوي."}</div>`}
   else $("rows").innerHTML=pick.map(t=>{const s=state(t);
-    const [gl,gc,gt]=GL[s.auto]||["·",C.faint,"—"];
+    const [gi,gc,gt]=GL[s.auto]||["wait",C.faint,"—"];
     const big=s.done||s.live?usd(s.usd):(s.toEntry!=null?s.toEntry.toFixed(2)+"%":"—");
     const bc=s.done||s.live?((s.usd??0)>=0?C.up:C.down):C.dim;
     const sub=s.done?(s.R!=null?(s.R>=0?"+":"")+s.R.toFixed(2)+"R":""):(s.live?"عائم":"للدخول");
     return `<button class="r" data-id="${esc(t.id)}">
-      <span class="gl" style="background:${gc}"></span>
+      <span class="gl" style="background-image:url(ui/${gi}.png)"></span>
       <span><span class="sym">${esc(t.sym)}</span><span class="tf">${esc(t.tf)}h ${+t.dir>0?"L":"S"}</span>
         <span class="st" style="color:${gc}">${esc(gt)}</span></span>
       <span class="val" style="color:${bc}">${esc(big)}<em>${esc(sub)}</em></span></button>`}).join("");
