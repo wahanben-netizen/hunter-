@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>HUNTER</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#10141b">
+<meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="HUNTER">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -16,8 +16,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--ground:#10141b;--panel:#171d26;--rule:#232b36;
---ink:#e6eaef;--dim:#7d8794;--faint:#4b5563;--up:#37b36b;--down:#e05252;--brass:#c9a227}
+:root{--ground:#ffffff;--panel:#f5f6f8;--rule:#e2e6ea;
+--ink:#15181c;--dim:#5c6672;--faint:#949da7;--up:#0e7a3c;--down:#c0291f;--brass:#8a6a06}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--ground);color:var(--ink)}
 #bar,#hero,#tabs,#rows,#dock>*,#shead,#grid,#notes,#sacts,#cv,#fhead,.fl,#facts{max-width:560px;margin-inline:auto}
@@ -67,6 +67,19 @@ letter-spacing:-.02em;direction:ltr;text-align:right;unicode-bidi:plaintext}
 #tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--brass)}
 #tabs b{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--faint);margin-inline-start:5px}
 </style>
+<style>
+#cfg{display:flex;gap:0;border-bottom:1px solid var(--rule);max-width:560px;margin-inline:auto}
+#cfg div{flex:1;padding:9px 16px;border-inline-start:1px solid var(--rule)}
+#cfg div:first-child{border-inline-start:0}
+#cfg label{display:block;font-size:11px;color:var(--dim)}
+#cfg input{width:100%;border:0;background:none;color:var(--ink);padding:2px 0;
+font:500 14px/1.2 "IBM Plex Mono",monospace;direction:ltr;text-align:start}
+#cfg input:focus{outline:2px solid var(--brass);outline-offset:2px}
+</style>
+<section id="cfg">
+  <div><label>حجم الحساب ($)</label><input id="c_acc" inputmode="decimal" value="10000"></div>
+  <div><label>المخاطرة الأساس (%)</label><input id="c_rsk" inputmode="decimal" value="0.8"></div>
+</section>
 <nav id="tabs">
   <button data-t="live" aria-selected="true">الصفقات<b id="n1"></b></button>
   <button data-t="done" aria-selected="false">السجلّ<b id="n2"></b></button>
@@ -76,6 +89,7 @@ letter-spacing:-.02em;direction:ltr;text-align:right;unicode-bidi:plaintext}
 #rows .r{display:grid;grid-template-columns:18px 1fr auto;gap:12px;align-items:center;
 padding:14px 16px;border-bottom:1px solid var(--rule);cursor:pointer;width:100%;text-align:start}
 #rows .r:active{background:var(--panel)}
+#rows .r:nth-child(even){background:#fbfcfd}
 .gl{font:500 13px/1 "IBM Plex Mono",monospace;text-align:center}
 .sym{font-weight:500;letter-spacing:.01em}
 .tf{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--faint);margin-inline-start:7px}
@@ -160,7 +174,7 @@ border-top:1px solid var(--rule);display:flex;padding:0 16px calc(8px + env(safe
 <nav id="dock"><button id="add">صفقة جديدة</button><button id="exp">انسخ التغييرات<b id="nc"></b></button></nav>
 
 <script>
-const C={up:"#37b36b",down:"#e05252",brass:"#c9a227",dim:"#7d8794",faint:"#4b5563",rule:"#232b36",ink:"#e6eaef"};
+const C={up:"#0e7a3c",down:"#c0291f",brass:"#8a6a06",dim:"#5c6672",faint:"#949da7",rule:"#e2e6ea",ink:"#15181c"};
 const GL={running:["●",C.brass,"تخدم"],waiting:["○",C.dim,"تنتظر"],stop:["✕",C.down,"وقف"],target:["✓",C.up,"هدف"]};
 let TR=[],MK={},SEL=null,EDIT=null,TAB="live",BASE=[],LOCAL={};
 const LK="hunter.local.v1";
@@ -333,8 +347,8 @@ function openForm(t){
 function closeForm(){$("form").classList.remove("on");$("form").setAttribute("aria-hidden","true")}
 function save(t){LOCAL[t.id]=t;saveLocal();merge();render()}
 function remove(id){LOCAL[id]=null;saveLocal();merge();render()}
-function warn(m){const n=$("sync");n.textContent=m;n.style.color=C.down;setTimeout(()=>{n.style.color="";sync()},4000)}
-let STAMP="—";function sync(){$("sync").textContent=STAMP}
+function warn(m){const n=$("sync");n.textContent=m;n.style.color=C.down;setTimeout(()=>{n.style.color="";stamp()},4000)}
+
 
 $("add").onclick=()=>openForm(null);
 $("exp").onclick=async()=>{
@@ -342,7 +356,7 @@ $("exp").onclick=async()=>{
   if(!n)return warn("ما كاين حتى تعديل محلّي.");
   const txt=JSON.stringify(LOCAL);
   try{await navigator.clipboard.writeText(txt);warn("انتسخ "+n+" تعديل. الصقو في المحادثة.")}
-  catch(e){const a=document.createElement("textarea");a.value=txt;a.style.cssText="position:fixed;inset:0;z-index:99;background:#10141b;color:#e6eaef;font:12px monospace;padding:16px";
+  catch(e){const a=document.createElement("textarea");a.value=txt;a.style.cssText="position:fixed;inset:0;z-index:99;background:#fff;color:#15181c;font:12px monospace;padding:16px";
     document.body.appendChild(a);a.select();warn("انسخ النصّ يدوياً ثم ارجع.");a.onblur=()=>a.remove()}};
 function badge(){$("nc").textContent=localCount()||""}
 $("close").onclick=closeSheet;$("fclose").onclick=closeForm;
@@ -357,7 +371,7 @@ $("save").onclick=async()=>{
   const id=EDIT||("t"+Date.now().toString(36));
   const prev=TR.find(x=>x.id===id);
   const t={id,sym,tf:$("f_tf").value,dir:$("f_dir").value,status:prev?prev.status:"pending",
-    entry:e,stop:s,target:g,price:num($("f_p").value),risk$:num($("f_r").value),barsLeft:num($("f_b").value)};
+    entry:e,stop:s,target:g,price:num($("f_p").value),risk$:num($("f_r").value),manualRisk:num($("f_r").value)!=null,barsLeft:num($("f_b").value),weight:prev?prev.weight:1};
   const av=($("f_a").value||"").trim();
   if(av){const ms=Date.parse(av.replace(" ","T")+(/[Zz+]/.test(av)?"":"Z"));if(isFinite(ms))t.armedAt=Math.round(ms/1000)}
   else if(prev&&prev.armedAt)t.armedAt=prev.armedAt;
@@ -366,14 +380,61 @@ $("save").onclick=async()=>{
 };
 $("del").onclick=()=>{if(!EDIT)return;remove(EDIT);closeForm();closeSheet();SEL=null};
 
+const CFG={acc:10000,rsk:0.8};
+function loadCfg(){try{const j=JSON.parse(localStorage.getItem("hunter.cfg")||"{}");
+  if(j.acc)CFG.acc=j.acc; if(j.rsk)CFG.rsk=j.rsk}catch(e){}
+  $("c_acc").value=CFG.acc; $("c_rsk").value=CFG.rsk;}
+function saveCfg(){CFG.acc=num($("c_acc").value)||10000;CFG.rsk=num($("c_rsk").value)||0.8;
+  try{localStorage.setItem("hunter.cfg",JSON.stringify(CFG))}catch(e){}
+  applyRisk();render();}
+function applyRisk(){TR.forEach(t=>{if(t.manualRisk)return;
+  t["risk$"]=Math.round(CFG.acc*(CFG.rsk/100)*(t.weight??1))});}
+$("c_acc").onchange=saveCfg; $("c_rsk").onchange=saveCfg;
+
+function fromSignals(list){
+  return list.map(x=>({id:x.id,sym:x.sym,tf:x.tf,dir:x.dir,status:x.status,
+    entry:x.entry,stop:x.stop,target:x.target,armedAt:x.armedAt,barsLeft:x.barsLeft,
+    weight:x.weight,price:null}));
+}
+async function loadSignals(){
+  try{const r=await fetch("signals.json?t="+Date.now(),{cache:"no-store"});
+    if(!r.ok)return false; const j=await r.json();
+    BASE=fromSignals(j.signals||[]); SCAN=j.updated||"—"; merge(); applyRisk(); return true}
+  catch(e){return false}
+}
+async function loadMarket(){
+  try{const r=await fetch("market.json?t="+Date.now(),{cache:"no-store"});
+    if(!r.ok)return; const j=await r.json(); MK=j.series||{}}catch(e){}
+}
+let SCAN="—",LIVE=0,TICKING=false;
+async function tick(){
+  if(TICKING)return; TICKING=true;
+  const syms=[...new Set(TR.map(t=>t.sym))].slice(0,24);
+  let ok=0;
+  await Promise.all(syms.map(async s=>{
+    try{const r=await fetch(`https://api.exchange.coinbase.com/products/${encodeURIComponent(s)}-USD/ticker`,{cache:"no-store"});
+      if(!r.ok)return; const j=await r.json(); const p=parseFloat(j.price);
+      if(isFinite(p)){PRICE[s]=p;ok++}}catch(e){}
+  }));
+  TICKING=false;
+  if(ok){LIVE=Date.now();TR.forEach(t=>{if(PRICE[t.sym]!=null)t.price=PRICE[t.sym]});render()}
+  stamp();
+}
+const PRICE={};
+function stamp(){
+  const age=LIVE?Math.round((Date.now()-LIVE)/1000):null;
+  $("sync").textContent=(age!=null&&age<300?"● حيّ":"المسح "+SCAN.replace(" UTC",""));
+  $("sync").style.color=(age!=null&&age<300)?C.up:"";
+}
+
 (async()=>{
-  loadLocal();
-  try{const r=await fetch("trades.json",{cache:"no-store"});if(r.ok)BASE=await r.json()}catch(e){}
-  merge();render();
-  try{const r=await fetch("market.json",{cache:"no-store"});
-    if(r.ok){const j=await r.json();MK=j.series||{};STAMP=(j.updated||"—").replace(" UTC","");sync();render()}
-    else{STAMP="ما كاينش ملف أسعار";sync()}
-  }catch(e){STAMP="الأسعار ما وصلتش";sync()}
+  loadLocal(); loadCfg(); render();
+  await loadSignals(); await loadMarket(); applyRisk(); render(); stamp();
+  tick();
+  setInterval(tick,45000);
+  setInterval(async()=>{await loadSignals();await loadMarket();
+    TR.forEach(t=>{if(PRICE[t.sym]!=null)t.price=PRICE[t.sym]});render()},300000);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()});
   if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}
 })();
 </script>

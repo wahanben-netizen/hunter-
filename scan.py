@@ -1,0 +1,123 @@
+# -*- coding: utf-8 -*-
+"""HUNTER — مسح MACD 4C. يخدم على GitHub Actions كل ساعة ويكتب market.json و signals.json."""
+import json,os,time,urllib.request,statistics as st,datetime as dt
+
+COINS=["BTC","ETH","SOL","ADA","XRP","LTC","LINK","DOT","AVAX","ATOM","XLM","ALGO",
+       "FIL","ETC","BCH","AAVE","UNI","COMP","MKR","SNX","YFI","DASH","ZRX","XTZ",
+       "GRT","MANA","SAND","AXS","APE","CHZ","ICP","NEAR","CRV","BAT","ENJ","EOS"]
+TFS=[4,6,8,12]
+RMIN,RMAX=0.618,1.13
+K,EXT,BE,FAILB,CUT=1.0,2.0,0.5,5,0.5
+MINSTOP,WAIT=0.03,40
+LAD={4:0.5,6:0.8,8:1.2,12:1.2}
+NEED_H=3400                      # ساعة من التاريخ لكل عملة
+
+def get(u,tries=4):
+    for t in range(tries):
+        try:
+            r=urllib.request.Request(u,headers={"User-Agent":"hunter/1.0"})
+            with urllib.request.urlopen(r,timeout=30) as f: return json.loads(f.read().decode())
+        except Exception:
+            if t==tries-1: return None
+            time.sleep(1.2*(t+1))
+
+def hourly(sym):
+    end=int(time.time()//3600*3600); start=end-NEED_H*3600
+    rows={}; t=start
+    while t<end:
+        d=get(f"https://api.exchange.coinbase.com/products/{sym}-USD/candles?granularity=3600&start={t}&end={min(t+300*3600,end)}")
+        if isinstance(d,list):
+            for c in d: rows[int(c[0])]=[int(c[0]),float(c[3]),float(c[2]),float(c[1]),float(c[4])]
+        t+=300*3600; time.sleep(0.16)
+    return [rows[k] for k in sorted(rows)]
+
+def agg(k,secs):
+    out=[];cur=None;b=None
+    for t,o,h,l,c in k:
+        key=t//secs
+        if key!=cur:
+            if b: out.append(b)
+            cur=key; b=[key*secs,o,h,l,c]
+        else:
+            b[2]=max(b[2],h); b[3]=min(b[3],l); b[4]=c
+    if b: out.append(b)
+    return out
+
+def ema(xs,n):
+    kk=2/(n+1); o=[xs[0]]
+    for x in xs[1:]: o.append(x*kk+o[-1]*(1-kk))
+    return o
+def hist_of(C):
+    m=[a-b for a,b in zip(ema(C,12),ema(C,26))]
+    return [a-b for a,b in zip(m,ema(m,9))]
+def blocks(hs):
+    out=[];s=0
+    for i in range(1,len(hs)):
+        if (hs[i]>0)!=(hs[i-1]>0): out.append((s,i-1,1 if hs[i-1]>0 else -1)); s=i
+    out.append((s,len(hs)-1,1 if hs[-1]>0 else -1)); return out
+
+def scan_tf(sym,k,tfh):
+    """يرجع الإعدادات الحيّة: معلّقة أو مفتوحة."""
+    if len(k)<360: return []
+    T,O,H,L,C=(list(x) for x in zip(*k))
+    hs=hist_of(C); bl=blocks(hs); e2=ema(C,200)
+    mh=st.median([abs(x) for x in hs if x!=0]) or 1e-12
+    out=[]
+    for n in range(4,len(bl)-1):
+        c0,c1,dc=bl[n]; i0,i1,di=bl[n-1]; b0,b1,_=bl[n-2]
+        if len(C)-1-c1>42 or c1+2>=len(C) or c0<250: continue
+        up=di>0; d=1 if up else -1
+        pA=max(H[i0:i1+1]) if up else min(L[i0:i1+1])
+        p0=min(L[b0:b1+1]) if up else max(H[b0:b1+1])
+        imp=abs(pA-p0)
+        if imp<=0 or c1-c0+1<2: continue
+        if not ((hs[c1]>hs[c1-1]) if up else (hs[c1]<hs[c1-1])): continue
+        pB=min(L[c0:c1+1]) if up else max(H[c0:c1+1])
+        ab=abs(pA-pB)
+        if not (RMIN<ab/imp<=RMAX) or ab/pA<MINSTOP: continue
+        if (L[c1+1]<=pB) if up else (H[c1+1]>=pB): continue
+        if max(abs(x) for x in hs[i0:i1+1])/mh>6.0: continue
+        emd=((C[c1]-e2[c1])/e2[c1]*100*d) if e2[c1]>0 else 0.0
+        if emd<-8.0: continue
+        r1=H[c1]-L[c1]
+        clv=(((C[c1]-L[c1]) if up else (H[c1]-C[c1]))/r1) if r1>0 else 0.5
+        if clv>0.70: continue
+        sl=pA-d*K*ab; tgt=pB+d*EXT*imp
+        if (tgt-pA)*d<=0: continue
+        armed=T[c1+2]
+        fill=None; bars_to_fill=None
+        for j in range(c1+2,min(c1+2+WAIT,len(C))):
+            if (H[j]>=pA) if up else (L[j]<=pA): fill=T[j]; bars_to_fill=j-c1-2; break
+            if (C[j]<p0) if up else (C[j]>p0): break
+        left=WAIT-(len(C)-1-(c1+2))
+        w=LAD[tfh]*(0.5 if (bars_to_fill is not None and bars_to_fill>=12) else 1.0)
+        out.append(dict(id=f"{sym}_{tfh}_{int(armed)}",sym=sym,tf=str(tfh),dir=str(d),
+            status=("open" if fill else "pending"),entry=round(pA,8),stop=round(sl,8),
+            target=round(tgt,8),p0=round(p0,8),armedAt=int(armed),
+            fillAt=(int(fill) if fill else None),barsLeft=(max(0,left) if not fill else None),
+            weight=round(w,2),ratio=round(ab/imp,3)))
+    return out
+
+def main():
+    series={}; sigs=[]
+    for sym in COINS:
+        k=hourly(sym)
+        if len(k)<400: print("تخطّي",sym,len(k)); continue
+        got=[]
+        for tfh in TFS:
+            kk=agg(k,tfh*3600)
+            if kk and kk[-1][0]+tfh*3600>time.time(): kk=kk[:-1]   # الشمعة الجارية غير مكتملة
+            s=scan_tf(sym,kk,tfh)
+            if s:
+                got+=s
+                series[f"{sym}_{tfh}"]={"key":f"{sym}_{tfh}","sym":sym,"tf":tfh,
+                    "candles":[[int(x[0]),round(x[1],8),round(x[2],8),round(x[3],8),round(x[4],8)] for x in kk[-60:]],
+                    "last":round(kk[-1][4],8)}
+        sigs+=got
+        print(f"{sym}: {len(got)} إشارة")
+    now=dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    json.dump({"updated":now,"series":series},open("market.json","w"),separators=(",",":"))
+    json.dump({"updated":now,"signals":sigs},open("signals.json","w"),ensure_ascii=False,indent=1)
+    print(f"\n{len(sigs)} إشارة · {len(series)} سلسلة · {now}")
+
+if __name__=="__main__": main()
