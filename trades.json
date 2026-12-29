@@ -1,0 +1,92 @@
+[
+ {
+  "id": "t_etc8",
+  "sym": "ETC",
+  "tf": "8",
+  "dir": "-1",
+  "status": "open",
+  "entry": 4.783,
+  "stop": 5.151,
+  "target": 4.471,
+  "risk$": 96,
+  "armedAt": 1798272000
+ },
+ {
+  "id": "t_atom8",
+  "sym": "ATOM",
+  "tf": "8",
+  "dir": "-1",
+  "status": "pending",
+  "entry": 0.8849,
+  "stop": 0.9837,
+  "target": 0.7507,
+  "risk$": 96,
+  "barsLeft": 36,
+  "armedAt": 1798387200
+ },
+ {
+  "id": "t_dash8",
+  "sym": "DASH",
+  "tf": "8",
+  "dir": "-1",
+  "status": "pending",
+  "entry": 25.42,
+  "stop": 29.67,
+  "target": 19.05,
+  "risk$": 96,
+  "barsLeft": 20,
+  "armedAt": 1797926400
+ },
+ {
+  "id": "t_snx8",
+  "sym": "SNX",
+  "tf": "8",
+  "dir": "-1",
+  "status": "pending",
+  "entry": 0.1044,
+  "stop": 0.119,
+  "target": 0.08,
+  "risk$": 96,
+  "barsLeft": 38,
+  "armedAt": 1798444800
+ },
+ {
+  "id": "t_axs8",
+  "sym": "AXS",
+  "tf": "8",
+  "dir": "-1",
+  "status": "pending",
+  "entry": 0.4953,
+  "stop": 0.5603,
+  "target": 0.4417,
+  "risk$": 96,
+  "barsLeft": 36,
+  "armedAt": 1798387200
+ },
+ {
+  "id": "t_zrx8",
+  "sym": "ZRX",
+  "tf": "8",
+  "dir": "-1",
+  "status": "pending",
+  "entry": 0.059026,
+  "stop": 0.0693,
+  "target": 0.0501,
+  "risk$": 96,
+  "barsLeft": 17,
+  "armedAt": 1797840000
+ },
+ {
+  "id": "t_xrp6",
+  "sym": "XRP",
+  "tf": "6",
+  "dir": "-1",
+  "status": "pending",
+  "entry": 0.7143,
+  "stop": 0.8022,
+  "target": 0.5626,
+  "risk$": 64,
+  "barsLeft": 9,
+  "armedAt": 1797854400
+ }
+]

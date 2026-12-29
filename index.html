@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>HUNTER</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#10141b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HUNTER">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="claude:search" content="HUNTER is a trade ledger for one systematic crypto strategy. A single large net figure sits at the top with realised profit and loss beneath it, then hairline-separated rows list each position with a status glyph and its figure. Tapping a row opens a candlestick chart with entry, stop, break-even and target drawn as hairlines. Dark slate interface with brass accents, built for checking on a phone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ground:#10141b;--panel:#171d26;--rule:#232b36;
+--ink:#e6eaef;--dim:#7d8794;--faint:#4b5563;--up:#37b36b;--down:#e05252;--brass:#c9a227}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--ground);color:var(--ink)}
+#bar,#hero,#tabs,#rows,#dock>*,#shead,#grid,#notes,#sacts,#cv,#fhead,.fl,#facts{max-width:560px;margin-inline:auto}
+#dock{justify-content:center}#dock>*{width:auto}
+#dock #nc{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--brass);margin-inline-start:5px}
+body{font:400 15px/1.55 "IBM Plex Sans Arabic",system-ui,sans-serif;
+padding:0 0 calc(64px + env(safe-area-inset-bottom)) 0;-webkit-font-smoothing:antialiased}
+.f{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:plaintext}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#bar{position:sticky;top:0;z-index:20;background:var(--ground);border-bottom:1px solid var(--rule);
+display:flex;align-items:center;justify-content:space-between;
+padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+#mark{font:600 15px/1 "IBM Plex Mono",monospace;letter-spacing:.22em;color:var(--brass)}
+#sync{font-size:11.5px;color:var(--faint)}
+</style>
+<header id="bar"><span id="mark">HUNTER</span><span id="sync" class="f">—</span></header>
+
+<style>
+#hero{padding:26px 16px 20px;border-bottom:1px solid var(--rule)}
+#hlab{font-size:12px;color:var(--dim);margin-bottom:2px}
+#hnet{font:500 46px/1.05 "IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;
+letter-spacing:-.02em;direction:ltr;text-align:right;unicode-bidi:plaintext}
+#hsplit{display:flex;gap:28px;margin-top:16px}
+#hsplit>div{min-width:0}
+#hsplit span{display:block;font-size:11.5px;color:var(--dim)}
+#hsplit b{font:500 17px/1.3 "IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:plaintext}
+#hmeta{display:flex;gap:28px;margin-top:14px;padding-top:13px;border-top:1px solid var(--rule)}
+#hmeta span{font-size:11.5px;color:var(--dim)}
+#hmeta b{font-weight:500;color:var(--ink)}
+</style>
+<section id="hero">
+  <div id="hlab">الصافي</div>
+  <div id="hnet">—</div>
+  <div id="hsplit"></div>
+  <div id="hmeta"></div>
+</section>
+
+<style>
+#tabs{display:flex;border-bottom:1px solid var(--rule);position:sticky;top:0;background:var(--ground);z-index:15}
+#tabs button{flex:1;padding:13px 0;font-size:13.5px;color:var(--dim);border-bottom:2px solid transparent}
+#tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--brass)}
+#tabs b{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--faint);margin-inline-start:5px}
+</style>
+<nav id="tabs">
+  <button data-t="live" aria-selected="true">الصفقات<b id="n1"></b></button>
+  <button data-t="done" aria-selected="false">السجلّ<b id="n2"></b></button>
+</nav>
+
+<style>
+#rows .r{display:grid;grid-template-columns:18px 1fr auto;gap:12px;align-items:center;
+padding:14px 16px;border-bottom:1px solid var(--rule);cursor:pointer;width:100%;text-align:start}
+#rows .r:active{background:var(--panel)}
+.gl{font:500 13px/1 "IBM Plex Mono",monospace;text-align:center}
+.sym{font-weight:500;letter-spacing:.01em}
+.tf{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--faint);margin-inline-start:7px}
+.st{display:block;font-size:11.5px;color:var(--dim);margin-top:1px}
+.val{font:500 16px/1.2 "IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;text-align:end;direction:ltr;unicode-bidi:plaintext}
+.val em{display:block;font:400 10.5px/1.4 "IBM Plex Sans Arabic",sans-serif;color:var(--faint);font-style:normal;direction:rtl}
+#rows .none{padding:46px 20px;text-align:center;color:var(--dim);font-size:13.5px}
+</style>
+<section id="rows"><div class="none">يُحمَّل</div></section>
+
+<style>
+#sheet{position:fixed;inset:0;z-index:40;background:var(--ground);overflow:auto;display:none;
+padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+#sheet.on{display:block}
+#shead{position:sticky;top:0;background:var(--ground);border-bottom:1px solid var(--rule);
+display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 16px 12px}
+#shead .sym{font-size:17px}
+#close{margin-inline-start:auto;font-size:22px;line-height:1;color:var(--dim);padding:0 4px}
+#cv{display:block;width:100%;background:var(--ground)}
+#grid{border-top:1px solid var(--rule)}
+#grid .g{display:flex;justify-content:space-between;align-items:baseline;gap:14px;
+padding:11px 16px;border-bottom:1px solid var(--rule)}
+#grid .g span{font-size:13px;color:var(--dim)}
+#grid .g b{font:500 14.5px/1 "IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:plaintext}
+#grid .g.hi{background:var(--panel)}
+#notes{padding:14px 16px;display:flex;flex-direction:column;gap:9px}
+.note{font-size:12.5px;color:var(--dim);padding-inline-start:13px;border-inline-start:2px solid var(--rule);line-height:1.6}
+.note.w{color:var(--ink);border-inline-start-color:var(--brass)}
+.note.x{color:var(--ink);border-inline-start-color:var(--down)}
+#sacts{display:flex;gap:10px;padding:4px 16px 16px}
+#sacts button{flex:1;padding:12px;border:1px solid var(--rule);border-radius:3px;font-size:13.5px;color:var(--ink)}
+#sacts button.k{border-color:var(--brass);color:var(--brass)}
+</style>
+<section id="sheet" aria-hidden="true">
+  <div id="shead"><span class="sym" id="s_sym"></span><span class="tf" id="s_tf"></span><button id="close" aria-label="إغلاق">×</button></div>
+  <canvas id="cv"></canvas>
+  <div id="grid"></div>
+  <div id="notes"></div>
+  <div id="sacts"></div>
+</section>
+
+<style>
+#form{position:fixed;inset:0;z-index:50;background:var(--ground);overflow:auto;display:none;
+padding:0 0 calc(28px + env(safe-area-inset-bottom))}
+#form.on{display:block}
+#fhead{position:sticky;top:0;background:var(--ground);border-bottom:1px solid var(--rule);
+display:flex;align-items:center;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;font-weight:500}
+#fhead button{margin-inline-start:auto;font-size:22px;line-height:1;color:var(--dim)}
+.fl{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--rule)}
+.fl label{font-size:13px;color:var(--dim);white-space:nowrap}
+.fl input,.fl select{background:none;border:0;color:var(--ink);text-align:end;width:58%;padding:4px 0;
+font:500 15px/1 "IBM Plex Mono",monospace;direction:ltr}
+.fl select{font-family:"IBM Plex Sans Arabic",sans-serif;direction:rtl}
+.fl input:focus,.fl select:focus{outline:2px solid var(--brass);outline-offset:3px;border-radius:2px}
+.fl input::placeholder{color:var(--faint)}
+#facts{display:flex;gap:10px;padding:16px}
+#facts button{flex:1;padding:12px;border:1px solid var(--rule);border-radius:3px;font-size:13.5px}
+#facts #save{border-color:var(--brass);color:var(--brass);font-weight:500}
+#facts #del{color:var(--down);border-color:transparent;flex:0 0 auto}
+</style>
+<section id="form" aria-hidden="true">
+  <div id="fhead"><span id="ftitle">صفقة جديدة</span><button id="fclose" aria-label="إغلاق">×</button></div>
+  <div class="fl"><label>العملة</label><input id="f_sym" placeholder="ATOM" autocapitalize="characters"></div>
+  <div class="fl"><label>الفريم</label><select id="f_tf"><option>4</option><option>6</option><option selected>8</option><option>12</option></select></div>
+  <div class="fl"><label>الاتجاه</label><select id="f_dir"><option value="-1">بيع</option><option value="1">شراء</option></select></div>
+  <div class="fl"><label>الدخول</label><input id="f_e" inputmode="decimal" placeholder="0.8849"></div>
+  <div class="fl"><label>الوقف</label><input id="f_s" inputmode="decimal" placeholder="0.9837"></div>
+  <div class="fl"><label>الهدف</label><input id="f_t" inputmode="decimal" placeholder="0.7507"></div>
+  <div class="fl"><label>المخاطرة بالدولار</label><input id="f_r" inputmode="decimal" placeholder="96"></div>
+  <div class="fl"><label>تفعيل الأمر</label><input id="f_a" placeholder="2026-12-27 16:00"></div>
+  <div class="fl"><label>شمعات متبقّية</label><input id="f_b" inputmode="numeric" placeholder="36"></div>
+  <div class="fl"><label>السعر يدوياً</label><input id="f_p" inputmode="decimal" placeholder="تلقائي"></div>
+  <div id="facts"><button id="save">احفظ</button><button id="del">احذف</button></div>
+</section>
+
+<style>
+#dock{position:fixed;inset-inline:0;bottom:0;z-index:30;background:var(--ground);
+border-top:1px solid var(--rule);display:flex;padding:0 16px calc(8px + env(safe-area-inset-bottom));padding-top:8px}
+#dock{gap:10px}#dock button{flex:1;padding:11px;border:1px solid var(--rule);border-radius:3px;font-size:13.5px;color:var(--ink)}
+#dock #add{border-color:var(--brass);color:var(--brass);font-weight:500}
+</style>
+<nav id="dock"><button id="add">صفقة جديدة</button><button id="exp">انسخ التغييرات<b id="nc"></b></button></nav>
+
+<script>
+const C={up:"#37b36b",down:"#e05252",brass:"#c9a227",dim:"#7d8794",faint:"#4b5563",rule:"#232b36",ink:"#e6eaef"};
+const GL={running:["●",C.brass,"تخدم"],waiting:["○",C.dim,"تنتظر"],stop:["✕",C.down,"وقف"],target:["✓",C.up,"هدف"]};
+let TR=[],MK={},SEL=null,EDIT=null,TAB="live",BASE=[],LOCAL={};
+const LK="hunter.local.v1";
+function loadLocal(){try{LOCAL=JSON.parse(localStorage.getItem(LK)||"{}")}catch(e){LOCAL={}}}
+function saveLocal(){try{localStorage.setItem(LK,JSON.stringify(LOCAL))}catch(e){warn("الهاتف ما خلّاش يحفظ.")}}
+function merge(){const m=new Map(BASE.map(t=>[t.id,t]));
+  for(const [id,v] of Object.entries(LOCAL)){if(v===null)m.delete(id);else m.set(id,v)}
+  TR=[...m.values()];}
+function localCount(){return Object.keys(LOCAL).length}
+const $=i=>document.getElementById(i);
+const num=v=>{const n=parseFloat(String(v).replace(/[^\d.\-]/g,""));return isFinite(n)?n:null};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const px=(v,d)=>v==null?"—":v.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const dg=v=>px(v,v!=null&&Math.abs(v)<1?4:2);
+const usd=v=>{if(v==null)return"—";const n=Math.round(Math.abs(v));if(!n)return"0";return (v<0?"−":"+")+n.toLocaleString("en-US")};
+
+function state(t){
+  const d=+t.dir,risk=Math.abs(t.entry-t.stop);
+  const m=MK[t.sym+"_"+t.tf],all=(m&&Array.isArray(m.candles))?m.candles:[];
+  const p=t.price!=null?+t.price:(m?m.last:null);
+  const o={risk,price:p,R:null,usd:null,be:t.entry+d*0.5*risk,beHit:false,toEntry:null,
+    auto:null,amb:false,winUsd:t.risk$&&risk?t.risk$*Math.abs(t.target-t.entry)/risk:null,
+    loseUsd:t.risk$?-t.risk$:null};
+  o.rr=risk>0?Math.abs(t.target-t.entry)/risk:null;
+  const k=t.armedAt?all.filter(c=>c[0]>=+t.armedAt):[];
+  if(k.length&&risk>0&&t.status!=="closed"){
+    let fi=null;
+    for(let i=0;i<k.length;i++){if(d>0?(k[i][2]>=t.entry):(k[i][3]<=t.entry)){fi=i;break}}
+    if(fi!=null){
+      o.fillAt=k[fi][0];
+      for(let i=fi;i<k.length;i++){
+        const hs=d>0?(k[i][3]<=t.stop):(k[i][2]>=t.stop);
+        const ht=d>0?(k[i][2]>=t.target):(k[i][3]<=t.target);
+        if(i===fi&&hs&&ht)o.amb=true;
+        if(hs){o.auto="stop";break}
+        if(ht){o.auto="target";break}
+      }
+      if(!o.auto){o.auto="running";o.barsIn=k.length-fi-1}
+    } else o.auto="waiting";
+  } else if(!t.armedAt) o.auto=t.status==="open"?"running":(t.status==="pending"?"waiting":null);
+  if(t.status==="closed"&&t.exitR!=null)o.R=+t.exitR;
+  else if(o.auto==="stop")o.R=-1;
+  else if(o.auto==="target")o.R=o.rr;
+  else if(o.auto==="running"&&p!=null&&risk>0)o.R=((p-t.entry)*d)/risk;
+  else if(o.auto==="waiting"&&p!=null)o.toEntry=((t.entry-p)/p)*100;
+  if(o.R!=null&&t.risk$)o.usd=o.R*t.risk$;
+  if(p!=null&&o.auto==="running")o.beHit=(p-o.be)*d>=0;
+  o.done=o.auto==="stop"||o.auto==="target"||t.status==="closed";
+  o.live=o.auto==="running";
+  return o;
+}
+
+function chart(t,s){
+  const cv=$("cv"),m=MK[t.sym+"_"+t.tf],k=(m&&Array.isArray(m.candles))?m.candles.slice(-55):[];
+  const W=cv.parentElement.clientWidth||360,H=Math.round(Math.max(230,Math.min(330,W*0.72)));
+  const dpr=Math.min(2,devicePixelRatio||1);
+  cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+"px";
+  const g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+  const PR=94,PT=14,PB=14,PL=12,d=+t.dir;
+  let v=[t.entry,t.stop,t.target,s.be];if(s.price!=null)v.push(s.price);
+  k.forEach(c=>{v.push(c[2],c[3])});
+  let lo=Math.min(...v),hi=Math.max(...v);const pd=(hi-lo)*0.06||1;lo-=pd;hi+=pd;
+  const X=i=>PL+(i+0.5)*((W-PR-PL)/Math.max(k.length,1));
+  const Y=p=>PT+(hi-p)*((H-PT-PB)/(hi-lo));
+  const bw=Math.max(1.2,Math.min(6,(W-PR-PL)/Math.max(k.length,1)*0.56));
+  k.forEach((c,i)=>{const u=c[4]>=c[1],col=u?C.up:C.down;
+    g.strokeStyle=col;g.fillStyle=col;g.globalAlpha=.85;g.lineWidth=1;
+    g.beginPath();g.moveTo(X(i),Y(c[2]));g.lineTo(X(i),Y(c[3]));g.stroke();
+    const a=Y(Math.max(c[1],c[4])),b=Y(Math.min(c[1],c[4]));
+    g.fillRect(X(i)-bw/2,a,bw,Math.max(.9,b-a));g.globalAlpha=1});
+  if(!k.length){g.fillStyle=C.faint;g.font='12px "IBM Plex Sans Arabic",sans-serif';
+    g.textAlign="center";g.direction="rtl";g.fillText("ما كاينش شموع محفوظة",(W-PR)/2,H/2)}
+  if(s.fillAt){const i=k.findIndex(c=>c[0]>=s.fillAt);
+    if(i>=0){g.strokeStyle=C.faint;g.lineWidth=1;g.setLineDash([2,4]);
+      g.beginPath();g.moveTo(X(i),PT);g.lineTo(X(i),H-PB);g.stroke();g.setLineDash([])}}
+  const L=[[t.target,C.up,"هدف",1.3],[t.stop,C.down,"وقف",1.3],
+           [t.entry,C.brass,"دخول",1.6],[s.be,C.faint,"تعادل",1]];
+  if(s.price!=null)L.push([s.price,C.ink,"سعر",1]);
+  g.textBaseline="middle";
+  L.forEach(([p,col,lab,w])=>{const y=Y(p);if(!isFinite(y))return;
+    g.strokeStyle=col;g.lineWidth=w;g.globalAlpha=lab==="تعادل"?.6:.9;
+    g.beginPath();g.moveTo(PL,y);g.lineTo(W-PR+4,y);g.stroke();g.globalAlpha=1;
+    g.fillStyle=col;g.textAlign="left";
+    g.font='500 12px "IBM Plex Mono",monospace';g.fillText(dg(p),W-PR+10,y);
+    g.fillStyle=C.faint;g.font='10.5px "IBM Plex Sans Arabic",sans-serif';
+    g.textAlign="right";g.fillText(lab,W-4,y)});
+}
+
+function openSheet(id){
+  SEL=id;const t=TR.find(x=>x.id===id);if(!t)return;
+  const s=state(t);
+  $("s_sym").textContent=t.sym;$("s_tf").textContent=t.tf+"h · "+(+t.dir>0?"شراء":"بيع");
+  $("sheet").classList.add("on");$("sheet").setAttribute("aria-hidden","false");
+  chart(t,s);
+  const g=[["الدخول",dg(t.entry),""],["الوقف",dg(t.stop),""],["الهدف",dg(t.target),""],
+    ["التعادل",dg(s.be),""],["السعر الآن",dg(s.price),""],
+    ["المكافأة",s.rr?s.rr.toFixed(2)+"R":"—",""],
+    ["لو ضرب الهدف",usd(s.winUsd),"up"],["لو ضرب الوقف",usd(s.loseUsd),"down"]];
+  if(s.done)g.push(["النتيجة",usd(s.usd)+"   "+(s.R!=null?(s.R>=0?"+":"")+s.R.toFixed(2)+"R":""),s.R>=0?"up":"down"]);
+  else if(s.live)g.push(["الربح الآن",usd(s.usd)+"   "+(s.R!=null?(s.R>=0?"+":"")+s.R.toFixed(2)+"R":""),s.R>=0?"up":"down"]);
+  else g.push(["المسافة للدخول",s.toEntry!=null?s.toEntry.toFixed(2)+"%":"—",""]);
+  $("grid").innerHTML=g.map(([a,b,c],i)=>`<div class="g${i===g.length-1?" hi":""}"><span>${esc(a)}</span><b style="color:${c==="up"?C.up:c==="down"?C.down:"var(--ink)"}">${esc(b)}</b></div>`).join("");
+  const n=[];
+  if(s.amb)n.push(['x','شمعة الدخول لمست الدخول والوقف في نفس الوقت. النتيجة غير مؤكّدة — راجع الشارت بنفسك.']);
+  if(s.live){
+    n.push([s.beHit?'w':'','التعادل '+(s.beHit?'مفعّل. حرّك الوقف لسعر الدخول.':'ما وصلش بعد.')]);
+    if(s.barsIn!=null&&s.barsIn<=5)n.push(['w','فشل5 نشط ('+s.barsIn+' من 5). شمعة تغلق خلف الدخول تعني الخروج.']);
+    n.push(['','القطع عند 0.5: إذا رجع نصف المسافة من أحسن نقطة، اخرج.']);
+  }
+  if(s.auto==="waiting"&&t.barsLeft!=null)n.push(['','باقي '+t.barsLeft+' شمعة قبل ما يلغى الأمر.']);
+  if(s.auto==="stop")n.push(['x','ضرب الوقف. ثبّت النتيجة باش تدخل في السجلّ.']);
+  if(s.auto==="target")n.push(['w','ضرب الهدف. ثبّت النتيجة باش تدخل في السجلّ.']);
+  $("notes").innerHTML=n.map(([c,x])=>`<div class="note ${c}">${esc(x)}</div>`).join("");
+  $("sacts").innerHTML=`<button id="ed">تعديل</button>`+
+    ((s.done&&t.status!=="closed")||s.live?`<button class="k" id="fin">ثبّت النتيجة</button>`:"");
+  $("ed").onclick=()=>{closeSheet();openForm(t)};
+  if($("fin"))$("fin").onclick=()=>{save({...t,status:"closed",exitR:s.R!=null?+s.R.toFixed(3):0,
+    exitWhy:(GL[s.auto]||["","","يدوي"])[2]});closeSheet()};
+}
+function closeSheet(){$("sheet").classList.remove("on");$("sheet").setAttribute("aria-hidden","true")}
+
+function render(){
+  let w=0,l=0,fl=0,nw=0,nl=0,nLive=0,nWait=0;
+  TR.forEach(t=>{const s=state(t);
+    if(s.done){if(s.R>=0){nw++;if(s.usd!=null)w+=s.usd}else{nl++;if(s.usd!=null)l+=s.usd}}
+    else if(s.live){nLive++;if(s.usd!=null)fl+=s.usd}
+    else nWait++});
+  const net=w+l;
+  $("hnet").textContent=usd(net);
+  $("hnet").style.color=(nw+nl)===0?C.dim:(net>=0?C.up:C.down);
+  $("hsplit").innerHTML=
+    `<div><span>ربح محقّق</span><b style="color:${C.up}">${esc(usd(w))}</b></div>`+
+    `<div><span>خسارة محقّقة</span><b style="color:${C.down}">${esc(usd(l))}</b></div>`+
+    `<div><span>عائم</span><b style="color:${fl>=0?C.up:C.down}">${esc(usd(fl))}</b></div>`;
+  $("hmeta").innerHTML=
+    `<span>الصفقات <b>${nw+nl}</b></span>`+
+    `<span>الفوز <b>${(nw+nl)?Math.round(100*nw/(nw+nl))+"%":"—"}</b></span>`+
+    `<span>تخدم <b>${nLive}</b></span><span>تنتظر <b>${nWait}</b></span>`;
+  $("n1").textContent=nLive+nWait||"";$("n2").textContent=nw+nl||"";
+  const pick=TR.filter(t=>{const s=state(t);return TAB==="live"?!s.done:s.done});
+  const rank={running:0,waiting:1,stop:2,target:2};
+  pick.sort((a,b)=>{const A=state(a),B=state(b);
+    return (rank[A.auto]??3)-(rank[B.auto]??3)||String(a.sym).localeCompare(String(b.sym))});
+  if(!pick.length){$("rows").innerHTML=`<div class="none">${TAB==="live"?"ما كاين حتى صفقة حيّة.":"السجلّ خاوي."}</div>`}
+  else $("rows").innerHTML=pick.map(t=>{const s=state(t);
+    const [gl,gc,gt]=GL[s.auto]||["·",C.faint,"—"];
+    const big=s.done||s.live?usd(s.usd):(s.toEntry!=null?s.toEntry.toFixed(2)+"%":"—");
+    const bc=s.done||s.live?((s.usd??0)>=0?C.up:C.down):C.dim;
+    const sub=s.done?(s.R!=null?(s.R>=0?"+":"")+s.R.toFixed(2)+"R":""):(s.live?"عائم":"للدخول");
+    return `<button class="r" data-id="${esc(t.id)}">
+      <span class="gl" style="color:${gc}">${gl}</span>
+      <span><span class="sym">${esc(t.sym)}</span><span class="tf">${esc(t.tf)}h ${+t.dir>0?"L":"S"}</span>
+        <span class="st">${esc(gt)}</span></span>
+      <span class="val" style="color:${bc}">${esc(big)}<em>${esc(sub)}</em></span></button>`}).join("");
+  $("rows").querySelectorAll(".r").forEach(r=>r.onclick=()=>openSheet(r.dataset.id));
+  badge();
+  if(SEL&&$("sheet").classList.contains("on"))openSheet(SEL);
+}
+
+function openForm(t){
+  EDIT=t?t.id:null;$("ftitle").textContent=t?t.sym+" "+t.tf+"h":"صفقة جديدة";
+  $("f_sym").value=t?t.sym:"";$("f_tf").value=t?t.tf:"8";$("f_dir").value=t?t.dir:"-1";
+  $("f_e").value=t?t.entry:"";$("f_s").value=t?t.stop:"";$("f_t").value=t?t.target:"";
+  $("f_r").value=(t&&t.risk$!=null)?t.risk$:"";$("f_b").value=(t&&t.barsLeft!=null)?t.barsLeft:"";
+  $("f_p").value=(t&&t.price!=null)?t.price:"";
+  $("f_a").value=(t&&t.armedAt)?new Date(+t.armedAt*1000).toISOString().slice(0,16).replace("T"," "):"";
+  $("del").style.display=t?"":"none";
+  $("form").classList.add("on");$("form").setAttribute("aria-hidden","false");
+}
+function closeForm(){$("form").classList.remove("on");$("form").setAttribute("aria-hidden","true")}
+function save(t){LOCAL[t.id]=t;saveLocal();merge();render()}
+function remove(id){LOCAL[id]=null;saveLocal();merge();render()}
+function warn(m){const n=$("sync");n.textContent=m;n.style.color=C.down;setTimeout(()=>{n.style.color="";sync()},4000)}
+let STAMP="—";function sync(){$("sync").textContent=STAMP}
+
+$("add").onclick=()=>openForm(null);
+$("exp").onclick=async()=>{
+  const n=localCount();
+  if(!n)return warn("ما كاين حتى تعديل محلّي.");
+  const txt=JSON.stringify(LOCAL);
+  try{await navigator.clipboard.writeText(txt);warn("انتسخ "+n+" تعديل. الصقو في المحادثة.")}
+  catch(e){const a=document.createElement("textarea");a.value=txt;a.style.cssText="position:fixed;inset:0;z-index:99;background:#10141b;color:#e6eaef;font:12px monospace;padding:16px";
+    document.body.appendChild(a);a.select();warn("انسخ النصّ يدوياً ثم ارجع.");a.onblur=()=>a.remove()}};
+function badge(){$("nc").textContent=localCount()||""}
+$("close").onclick=closeSheet;$("fclose").onclick=closeForm;
+$("tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+  TAB=b.dataset.t;$("tabs").querySelectorAll("button").forEach(x=>x.setAttribute("aria-selected",String(x===b)));render()});
+addEventListener("keydown",e=>{if(e.key==="Escape"){closeSheet();closeForm()}});
+addEventListener("resize",()=>{if(SEL&&$("sheet").classList.contains("on")){const t=TR.find(x=>x.id===SEL);if(t)chart(t,state(t))}});
+$("save").onclick=async()=>{
+  const sym=($("f_sym").value||"").trim().toUpperCase();
+  const e=num($("f_e").value),s=num($("f_s").value),g=num($("f_t").value);
+  if(!sym||e==null||s==null||g==null)return warn("لازم العملة والدخول والوقف والهدف.");
+  const id=EDIT||("t"+Date.now().toString(36));
+  const prev=TR.find(x=>x.id===id);
+  const t={id,sym,tf:$("f_tf").value,dir:$("f_dir").value,status:prev?prev.status:"pending",
+    entry:e,stop:s,target:g,price:num($("f_p").value),risk$:num($("f_r").value),barsLeft:num($("f_b").value)};
+  const av=($("f_a").value||"").trim();
+  if(av){const ms=Date.parse(av.replace(" ","T")+(/[Zz+]/.test(av)?"":"Z"));if(isFinite(ms))t.armedAt=Math.round(ms/1000)}
+  else if(prev&&prev.armedAt)t.armedAt=prev.armedAt;
+  if(prev){t.exitR=prev.exitR;t.exitWhy=prev.exitWhy}
+  save(t);closeForm();
+};
+$("del").onclick=()=>{if(!EDIT)return;remove(EDIT);closeForm();closeSheet();SEL=null};
+
+(async()=>{
+  loadLocal();
+  try{const r=await fetch("trades.json",{cache:"no-store"});if(r.ok)BASE=await r.json()}catch(e){}
+  merge();render();
+  try{const r=await fetch("market.json",{cache:"no-store"});
+    if(r.ok){const j=await r.json();MK=j.series||{};STAMP=(j.updated||"—").replace(" UTC","");sync();render()}
+    else{STAMP="ما كاينش ملف أسعار";sync()}
+  }catch(e){STAMP="الأسعار ما وصلتش";sync()}
+  if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+})();
+</script>
+</body>
+</html>
