@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -10,22 +10,26 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="HUNTER">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" href="icon-32.png">
 <meta name="claude:search" content="HUNTER is a trade ledger for one systematic crypto strategy. A single large net figure sits at the top with realised profit and loss beneath it, then hairline-separated rows list each position with a status glyph and its figure. Tapping a row opens a candlestick chart with entry, stop, break-even and target drawn as hairlines. Dark slate interface with brass accents, built for checking on a phone.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--ground:#ffffff;--panel:#f5f6f8;--rule:#e2e6ea;
---ink:#15181c;--dim:#5c6672;--faint:#949da7;--up:#0e7a3c;--down:#c0291f;--brass:#8a6a06}
+:root,[data-theme=light]{--ground:#ffffff;--panel:#f6f7f9;--rule:#e2e6ea;
+--ink:#14171b;--dim:#5c6672;--faint:#9aa3ad;--up:#0d7a3b;--down:#c0291f;--brass:#8a6a06;
+--lift:0 1px 0 rgba(255,255,255,.9) inset, 0 1px 2px rgba(16,20,27,.07)}
+[data-theme=dark]{--ground:#0f1319;--panel:#171d26;--rule:#242c38;
+--ink:#e8ecf1;--dim:#808993;--faint:#58616d;--up:#3bbd72;--down:#e8574d;--brass:#d6ae2e;
+--lift:0 1px 0 rgba(255,255,255,.05) inset, 0 1px 3px rgba(0,0,0,.45)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--ground);color:var(--ink)}
 #bar,#hero,#tabs,#rows,#dock>*,#shead,#grid,#notes,#sacts,#cv,#fhead,.fl,#facts{max-width:560px;margin-inline:auto}
 #dock{justify-content:center}#dock>*{width:auto}
-#dock #nc{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--brass);margin-inline-start:5px}
-body{font:400 15px/1.55 "IBM Plex Sans Arabic",system-ui,sans-serif;
+#dock #nc{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--brass);margin-inline-start:5px}
+body{font:400 15px/1.55 "Rubik","Noto Sans Arabic",system-ui,sans-serif;
 padding:0 0 calc(64px + env(safe-area-inset-bottom)) 0;-webkit-font-smoothing:antialiased}
-.f{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:plaintext}
+.f{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:plaintext}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -36,18 +40,25 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #bar{position:sticky;top:0;z-index:20;background:var(--ground);border-bottom:1px solid var(--rule);
 display:flex;align-items:center;justify-content:space-between;
 padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
-#mark{font:600 15px/1 "IBM Plex Mono",monospace;letter-spacing:.22em;color:var(--brass)}
+#mark{font:700 15px/1 "JetBrains Mono",monospace;letter-spacing:.2em;color:var(--brass)}
 #sync{font-size:11.5px;color:var(--faint)}
 </style>
-<header id="bar"><span id="mark">HUNTER</span><span id="sync" class="f">—</span></header>
+<header id="bar"><span id="mark">HUNTER</span>
+  <span style="display:flex;align-items:center;gap:12px">
+    <span id="sync" class="f">—</span>
+    <button id="thm" aria-label="تبديل السمة" style="padding:5px;line-height:0;border:1px solid var(--rule);border-radius:7px">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+        <circle id="thm_c" cx="12" cy="12" r="4.2"/><g id="thm_r"><path d="M12 2.6v2.1M12 19.3v2.1M2.6 12h2.1M19.3 12h2.1M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M18.7 5.3l-1.5 1.5M6.8 17.2l-1.5 1.5"/></g>
+      </svg></button>
+  </span></header>
 
 <style>
 #hero{padding:20px 16px 16px;border-bottom:1px solid var(--rule);max-width:560px;margin-inline:auto}
 #ph{font-size:12px;color:var(--dim);display:flex;justify-content:space-between;align-items:baseline}
 #ph b{font-weight:500;color:var(--ink)}
-#heq{font:500 40px/1.1 "IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;
+#heq{font:500 40px/1.1 "JetBrains Mono",monospace;font-variant-numeric:tabular-nums;
 letter-spacing:-.02em;direction:ltr;text-align:right;margin-top:4px}
-#heq small{font:400 17px/1 "IBM Plex Mono",monospace;color:var(--dim)}
+#heq small{font:400 17px/1 "JetBrains Mono",monospace;color:var(--dim)}
 #eqc{display:block;width:100%;margin-top:12px}
 #pbar{height:3px;background:var(--panel);margin-top:10px;overflow:hidden}
 #pbar i{display:block;height:100%;background:var(--brass);width:0}
@@ -55,8 +66,8 @@ letter-spacing:-.02em;direction:ltr;text-align:right;margin-top:4px}
 #lim>div{flex:1;padding:11px 0 0;border-inline-start:1px solid var(--rule);padding-inline-start:14px}
 #lim>div:first-child{border-inline-start:0;padding-inline-start:0}
 #lim span{display:block;font-size:11.5px;color:var(--dim)}
-#lim b{font:500 18px/1.25 "IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:plaintext}
-#lim em{display:block;font:400 11px/1.4 "IBM Plex Sans Arabic",sans-serif;font-style:normal;color:var(--faint)}
+#lim b{font:500 18px/1.25 "JetBrains Mono",monospace;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:plaintext}
+#lim em{display:block;font:400 11px/1.4 "Rubik",sans-serif;font-style:normal;color:var(--faint)}
 #gauge{display:flex;height:3px;margin-top:6px;background:var(--panel)}
 #gauge i{display:block;height:100%}
 </style>
@@ -72,9 +83,9 @@ letter-spacing:-.02em;direction:ltr;text-align:right;margin-top:4px}
 #cfg div{flex:1;padding:9px 16px;border-inline-start:1px solid var(--rule)}
 #cfg div:first-child{border-inline-start:0}
 #cfg label{display:block;font-size:11px;color:var(--dim)}
-#cfg select{width:100%;border:0;background:none;color:var(--ink);padding:2px 0;font:500 13px/1.2 "IBM Plex Sans Arabic",sans-serif}
+#cfg select{width:100%;border:0;background:none;color:var(--ink);padding:2px 0;font:500 13px/1.2 "Rubik",sans-serif}
 #cfg input{width:100%;border:0;background:none;color:var(--ink);padding:2px 0;
-font:500 14px/1.2 "IBM Plex Mono",monospace;direction:ltr;text-align:start}
+font:500 14px/1.2 "JetBrains Mono",monospace;direction:ltr;text-align:start}
 #cfg input:focus{outline:2px solid var(--brass);outline-offset:2px}
 </style>
 <section id="cfg">
@@ -88,7 +99,7 @@ font:500 14px/1.2 "IBM Plex Mono",monospace;direction:ltr;text-align:start}
 max-width:560px;margin-inline:auto}
 #tabs button{flex:1;padding:13px 0;font-size:13.5px;color:var(--dim);border-bottom:2px solid transparent}
 #tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--brass)}
-#tabs b{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--faint);margin-inline-start:5px}
+#tabs b{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--faint);margin-inline-start:5px}
 </style>
 <nav id="tabs">
   <button data-t="mine" aria-selected="true">صفقاتي<b id="n1"></b></button>
@@ -100,13 +111,13 @@ max-width:560px;margin-inline:auto}
 #rows .r{display:grid;grid-template-columns:3px 1fr auto;gap:13px;align-items:center;
 padding:13px 16px;border-bottom:1px solid var(--rule);cursor:pointer;width:100%;text-align:start}
 #rows .r:active{background:var(--panel)}
-#rows .r:nth-child(even){background:#fbfcfd}
-.gl{display:block;width:3px;height:26px;border-radius:2px}
+#rows .r:nth-child(even){background:var(--panel)}
+.gl{display:block;width:3px;height:28px;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.04)}
 .sym{font-weight:500;letter-spacing:.01em}
-.tf{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--faint);margin-inline-start:7px}
+.tf{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--faint);margin-inline-start:7px}
 .st{display:block;font-size:11.5px;color:var(--dim);margin-top:1px}
-.val{font:500 16px/1.2 "IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;text-align:end;direction:ltr;unicode-bidi:plaintext}
-.val em{display:block;font:400 10.5px/1.4 "IBM Plex Sans Arabic",sans-serif;color:var(--faint);font-style:normal;direction:rtl}
+.val{font:500 16px/1.2 "JetBrains Mono",monospace;font-variant-numeric:tabular-nums;text-align:end;direction:ltr;unicode-bidi:plaintext}
+.val em{display:block;font:400 10.5px/1.4 "Rubik",sans-serif;color:var(--faint);font-style:normal;direction:rtl}
 #rows .none{padding:46px 20px;text-align:center;color:var(--dim);font-size:13.5px}
 </style>
 <section id="rows"><div class="none">يُحمَّل</div></section>
@@ -124,14 +135,14 @@ display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset
 #grid .g{display:flex;justify-content:space-between;align-items:baseline;gap:14px;
 padding:11px 16px;border-bottom:1px solid var(--rule)}
 #grid .g span{font-size:13px;color:var(--dim)}
-#grid .g b{font:500 14.5px/1 "IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:plaintext}
+#grid .g b{font:500 14.5px/1 "JetBrains Mono",monospace;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:plaintext}
 #grid .g.hi{background:var(--panel)}
 #notes{padding:14px 16px;display:flex;flex-direction:column;gap:9px}
 .note{font-size:12.5px;color:var(--dim);padding-inline-start:13px;border-inline-start:2px solid var(--rule);line-height:1.6}
 .note.w{color:var(--ink);border-inline-start-color:var(--brass)}
 .note.x{color:var(--ink);border-inline-start-color:var(--down)}
 #sacts{display:flex;gap:10px;padding:4px 16px 16px}
-#sacts button{flex:1;padding:12px;border:1px solid var(--rule);border-radius:3px;font-size:13.5px;color:var(--ink)}
+#sacts button{flex:1;padding:12px;border:1px solid var(--rule);border-radius:8px;font-size:13.5px;color:var(--ink);box-shadow:var(--lift);background:var(--ground)}
 #sacts button.k{border-color:var(--brass);color:var(--brass)}
 </style>
 <section id="sheet" aria-hidden="true">
@@ -152,12 +163,12 @@ display:flex;align-items:center;padding:calc(12px + env(safe-area-inset-top)) 16
 .fl{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--rule)}
 .fl label{font-size:13px;color:var(--dim);white-space:nowrap}
 .fl input,.fl select{background:none;border:0;color:var(--ink);text-align:end;width:58%;padding:4px 0;
-font:500 15px/1 "IBM Plex Mono",monospace;direction:ltr}
-.fl select{font-family:"IBM Plex Sans Arabic",sans-serif;direction:rtl}
+font:500 15px/1 "JetBrains Mono",monospace;direction:ltr}
+.fl select{font-family:"Rubik",sans-serif;direction:rtl}
 .fl input:focus,.fl select:focus{outline:2px solid var(--brass);outline-offset:3px;border-radius:2px}
 .fl input::placeholder{color:var(--faint)}
 #facts{display:flex;gap:10px;padding:16px}
-#facts button{flex:1;padding:12px;border:1px solid var(--rule);border-radius:3px;font-size:13.5px}
+#facts button{flex:1;padding:12px;border:1px solid var(--rule);border-radius:8px;font-size:13.5px;box-shadow:var(--lift);background:var(--ground)}
 #facts #save{border-color:var(--brass);color:var(--brass);font-weight:500}
 #facts #del{color:var(--down);border-color:transparent;flex:0 0 auto}
 </style>
@@ -179,13 +190,23 @@ font:500 15px/1 "IBM Plex Mono",monospace;direction:ltr}
 <style>
 #dock{position:fixed;inset-inline:0;bottom:0;z-index:30;background:var(--ground);
 border-top:1px solid var(--rule);display:flex;padding:0 16px calc(8px + env(safe-area-inset-bottom));padding-top:8px}
-#dock{gap:10px}#dock button{flex:1;padding:11px;border:1px solid var(--rule);border-radius:3px;font-size:13.5px;color:var(--ink)}
+#dock{gap:10px}#dock button{flex:1;padding:12px;border:1px solid var(--rule);border-radius:8px;font-size:13.5px;color:var(--ink);box-shadow:var(--lift);background:var(--ground)}
 #dock #add{border-color:var(--brass);color:var(--brass);font-weight:500}
 </style>
 <nav id="dock"><button id="add">صفقة جديدة</button><button id="exp">انسخ التغييرات<b id="nc"></b></button></nav>
 
 <script>
-const C={up:"#0e7a3c",down:"#c0291f",brass:"#8a6a06",dim:"#5c6672",faint:"#949da7",rule:"#e2e6ea",ink:"#15181c"};
+const C={};
+function readTheme(){const cs=getComputedStyle(document.documentElement);
+  ["up","down","brass","dim","faint","rule","ink","ground","panel"].forEach(k=>C[k]=cs.getPropertyValue("--"+k).trim());}
+function setTheme(t){document.documentElement.setAttribute("data-theme",t);
+  try{localStorage.setItem("hunter.theme",t)}catch(e){}
+  const mt=document.querySelector('meta[name=theme-color]'); if(mt)mt.content=(t==="dark"?"#0f1319":"#ffffff");
+  const dark=t==="dark";
+  const cc=document.getElementById("thm_c"),rr2=document.getElementById("thm_r");
+  if(cc){cc.setAttribute("r",dark?"8.5":"4.2");cc.setAttribute("fill",dark?"currentColor":"none");}
+  if(rr2)rr2.style.display=dark?"none":"";
+  readTheme(); render(); if(SEL&&$("sheet").classList.contains("on")){const t2=TR.find(x=>x.id===SEL);if(t2)chart(t2,state(t2))}}
 const GL={closed:["",C.dim,"مغلقة"],running:["",C.brass,"تخدم"],waiting:["",C.faint,"تنتظر"],stop:["",C.down,"ضرب الوقف"],target:["",C.up,"ضرب الهدف"]};
 let TR=[],MK={},SEL=null,EDIT=null,TAB="mine",BASE=[],LOCAL={};
 const LK="hunter.local.v1";
@@ -258,7 +279,7 @@ function equityCurve(){
     const y=Y(v); if(!isFinite(y))return;
     g.strokeStyle=col;g.lineWidth=1;g.globalAlpha=lab?.55:.4;g.setLineDash(lab?[3,3]:[1,3]);
     g.beginPath();g.moveTo(0,y);g.lineTo(W-PRr,y);g.stroke();g.setLineDash([]);g.globalAlpha=1;
-    if(lab){g.fillStyle=col;g.font='9.5px "IBM Plex Sans Arabic",sans-serif';
+    if(lab){g.fillStyle=col;g.font='9.5px "Rubik",sans-serif';
       g.textAlign="left";g.textBaseline="middle";g.fillText(lab,W-PRr+5,y)}});
   g.strokeStyle=C.brass;g.lineWidth=1.6;g.beginPath();
   pts.forEach((v,i)=>{const x=X(i),y=Y(v); i?g.lineTo(x,y):g.moveTo(x,y)});
@@ -284,7 +305,7 @@ function chart(t,s){
     g.beginPath();g.moveTo(X(i),Y(c[2]));g.lineTo(X(i),Y(c[3]));g.stroke();
     const a=Y(Math.max(c[1],c[4])),b=Y(Math.min(c[1],c[4]));
     g.fillRect(X(i)-bw/2,a,bw,Math.max(.9,b-a));g.globalAlpha=1});
-  if(!k.length){g.fillStyle=C.faint;g.font='12px "IBM Plex Sans Arabic",sans-serif';
+  if(!k.length){g.fillStyle=C.faint;g.font='12px "Rubik",sans-serif';
     g.textAlign="center";g.direction="rtl";g.fillText("ما كاينش شموع محفوظة",(W-PR)/2,H/2)}
   if(s.fillAt){const i=k.findIndex(c=>c[0]>=s.fillAt);
     if(i>=0){g.strokeStyle=C.faint;g.lineWidth=1;g.setLineDash([2,4]);
@@ -297,8 +318,8 @@ function chart(t,s){
     g.strokeStyle=col;g.lineWidth=w;g.globalAlpha=lab==="تعادل"?.6:.9;
     g.beginPath();g.moveTo(PL,y);g.lineTo(W-PR+4,y);g.stroke();g.globalAlpha=1;
     g.fillStyle=col;g.textAlign="left";
-    g.font='500 12px "IBM Plex Mono",monospace';g.fillText(dg(p),W-PR+10,y);
-    g.fillStyle=C.faint;g.font='10.5px "IBM Plex Sans Arabic",sans-serif';
+    g.font='500 12px "JetBrains Mono",monospace';g.fillText(dg(p),W-PR+10,y);
+    g.fillStyle=C.faint;g.font='10.5px "Rubik",sans-serif';
     g.textAlign="right";g.fillText(lab,W-4,y)});
 }
 
@@ -424,6 +445,7 @@ function remove(id){LOCAL[id]=null;saveLocal();merge();render()}
 function warn(m){const n=$("sync");n.textContent=m;n.style.color=C.down;setTimeout(()=>{n.style.color="";stamp()},4000)}
 
 
+$("thm").onclick=()=>setTheme(document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark");
 $("add").onclick=()=>openForm(null);
 $("exp").onclick=async()=>{
   const n=localCount();
@@ -546,6 +568,11 @@ function stamp(){
 }
 
 (async()=>{
+  let th="light"; try{th=localStorage.getItem("hunter.theme")||"light"}catch(e){}
+  document.documentElement.setAttribute("data-theme",th); readTheme();
+  const cc=document.getElementById("thm_c"),rr2=document.getElementById("thm_r");
+  if(th==="dark"){if(cc){cc.setAttribute("r","8.5");cc.setAttribute("fill","currentColor")}if(rr2)rr2.style.display="none";
+    const mt=document.querySelector('meta[name=theme-color]'); if(mt)mt.content="#0f1319";}
   loadLocal(); loadCfg(); render();
   await loadSignals(); await loadMarket(); await loadJournal(); rebuild(); render(); stamp();
   tick();
