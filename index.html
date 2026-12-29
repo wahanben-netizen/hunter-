@@ -446,7 +446,10 @@ function stamp(){
   setInterval(async()=>{await loadSignals();await loadMarket();
     TR.forEach(t=>{if(PRICE[t.sym]!=null)t.price=PRICE[t.sym]});render()},300000);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()});
-  if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+  if("serviceWorker" in navigator){
+    navigator.serviceWorker.addEventListener("message",ev=>{if(ev.data&&ev.data.type==="reload")location.reload()});
+    navigator.serviceWorker.register("sw.js").then(reg=>{reg.update().catch(()=>{})}).catch(()=>{});
+  }
 })();
 </script>
 </body>
