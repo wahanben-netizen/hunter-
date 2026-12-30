@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>HUNTER</title>
-<meta name="build" content="20261230-0809">
+<meta name="build" content="20261230-0823">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -90,9 +90,7 @@ background:linear-gradient(180deg,#f4d470,var(--brass));box-shadow:0 0 6px rgba(
 #lim>div{background:var(--ground);border:1px solid var(--rule);border-radius:13px;
 box-shadow:var(--deep);padding:11px 11px 10px}
 #lim span{display:flex;align-items:center;gap:5px;font-size:15px;color:var(--dim);line-height:1.3}
-#lim span u{display:block;width:18px;height:18px;flex:0 0 18px;background-size:contain;
-background-repeat:no-repeat;background-position:center;text-decoration:none;
-filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+#lim span u{display:block;width:18px;height:18px;flex:0 0 18px;text-decoration:none;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat;background:currentColor}
 #lim b{display:block;font:500 19px/1.3 "JetBrains Mono",monospace;font-variant-numeric:tabular-nums;
 direction:ltr;unicode-bidi:plaintext;margin-top:3px}
 #lim em{display:block;font:400 10.5px/1.4 "Rubik",sans-serif;font-style:normal;color:var(--faint)}
@@ -131,17 +129,16 @@ font:500 14px/1.2 "JetBrains Mono",monospace;direction:ltr;text-align:start}
 max-width:560px;margin-inline:auto}
 #tabs button{flex:1;padding:10px 0 9px;font-size:17px;color:var(--dim);border-bottom:2px solid transparent;
 display:flex;flex-direction:column;align-items:center;gap:3px}
-#tabs i{display:block;width:22px;height:22px;background-size:contain;background-repeat:no-repeat;
-background-position:center;opacity:.55;filter:grayscale(.45)}
-#tabs button[aria-selected=true] i{opacity:1;filter:none}
+#tabs i{display:block;width:22px;height:22px;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat;background:currentColor;opacity:.42}
+#tabs button[aria-selected=true] i{opacity:1}
 #tabs span{display:flex;align-items:baseline;gap:4px}
 #tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--brass)}
 #tabs b{font-family:"JetBrains Mono",monospace;font-size:15.5px;color:var(--faint);margin-inline-start:5px}
 </style>
 <nav id="tabs">
-  <button data-t="mine" aria-selected="true"><i style="background-image:url(ui/candle.png)"></i><span>صفقاتي<b id="n1"></b></span></button>
-  <button data-t="sig" aria-selected="false"><i style="background-image:url(ui/clock.png)"></i><span>قبل البداية<b id="n2"></b></span></button>
-  <button data-t="done" aria-selected="false"><i style="background-image:url(ui/arch.png)"></i><span>السجلّ<b id="n3"></b></span></button>
+  <button data-t="mine" aria-selected="true"><i style="--ic:url(ui/candle.svg)"></i><span>صفقاتي<b id="n1"></b></span></button>
+  <button data-t="sig" aria-selected="false"><i style="--ic:url(ui/clock.svg)"></i><span>قبل البداية<b id="n2"></b></span></button>
+  <button data-t="done" aria-selected="false"><i style="--ic:url(ui/arch.svg)"></i><span>السجلّ<b id="n3"></b></span></button>
 </nav>
 
 <style>
@@ -149,8 +146,7 @@ background-position:center;opacity:.55;filter:grayscale(.45)}
 padding:12px 16px;border-bottom:1px solid var(--rule);cursor:pointer;width:100%;text-align:start}
 #rows .r:active{background:var(--panel)}
 #rows .r:nth-child(even){background:var(--panel)}
-.gl{display:block;width:22px;height:22px;background-size:contain;background-repeat:no-repeat;
-background-position:center;filter:drop-shadow(0 1px 1px rgba(0,0,0,.28))}
+.gl{display:block;width:21px;height:21px;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
 .coin{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
 font:700 9.5px/1 "JetBrains Mono",monospace;color:#fff;letter-spacing:-.02em;
 text-shadow:0 1px 1.5px rgba(0,0,0,.55);
@@ -245,8 +241,8 @@ function setTheme(t){document.documentElement.setAttribute("data-theme",t);
   if(cc){cc.setAttribute("r",dark?"8.5":"4.2");cc.setAttribute("fill",dark?"currentColor":"none");}
   if(rr2)rr2.style.display=dark?"none":"";
   readTheme(); render(); if(SEL&&$("sheet").classList.contains("on")){const t2=TR.find(x=>x.id===SEL);if(t2)chart(t2,state(t2))}}
-const GL={closed:["arch",C.dim,"مغلقة"],running:["run",C.brass,"تخدم"],
-  waiting:["wait",C.faint,"تنتظر"],stop:["stop",C.down,"ضرب الوقف"],target:["tgt",C.up,"ضرب الهدف"]};
+const GL={closed:["arch","dim","مغلقة"],running:["run","brass","تخدم"],
+  waiting:["wait","faint","تنتظر"],stop:["stop","down","ضرب الوقف"],target:["tgt","up","ضرب الهدف"]};
 let TR=[],MK={},SEL=null,EDIT=null,TAB="mine",BASE=[],LOCAL={};
 const LK="hunter.local.v1";
 function loadLocal(){try{LOCAL=JSON.parse(localStorage.getItem(LK)||"{}")}catch(e){LOCAL={}}}
@@ -481,13 +477,13 @@ function render(){
   const dayLeft=dayCap-dayLoss, dayPct=Math.max(0,Math.min(1,dayLoss/dayCap));
   const bar=(pct,col)=>`<canvas class="gz" data-p="${pct.toFixed(4)}" data-c="${col}"></canvas>`;
   $("lim").innerHTML=
-    `<div><span><u style="background-image:url(ui/floor.png)"></u>للأرضية ${esc(Math.round(floor).toLocaleString("en-US"))}</span>`+
+    `<div><span><u style="--ic:url(ui/floor.svg)"></u>للأرضية ${esc(Math.round(floor).toLocaleString("en-US"))}</span>`+
       `<b style="color:${toFloor<acc*0.03?C.down:C.ink}">${esc(usd(toFloor))}</b>`+
       `<em>${(floorPct*100).toFixed(0)}% من المتنفّس</em>${bar(floorPct,toFloor<acc*0.03?C.down:C.up)}</div>`+
-    `<div><span><u style="background-image:url(ui/day.png)"></u>اليوم / ${esc(Math.round(dayCap))}</span>`+
+    `<div><span><u style="--ic:url(ui/day.svg)"></u>اليوم / ${esc(Math.round(dayCap))}</span>`+
       `<b style="color:${dayPct>0.6?C.down:C.ink}">${esc(dayLoss?("−"+Math.round(dayLoss)):"0")}</b>`+
       `<em>باقي ${esc(Math.round(dayLeft))}$</em>${bar(dayPct,dayPct>0.6?C.down:C.brass)}</div>`+
-    `<div><span><u style="background-image:url(ui/expo.png)"></u>معرّض الآن</span><b style="color:${expo>CFG.acc*0.08?C.down:C.ink}">${esc(Math.round(expo))}</b>`+
+    `<div><span><u style="--ic:url(ui/expo.svg)"></u>معرّض الآن</span><b style="color:${expo>CFG.acc*0.08?C.down:C.ink}">${esc(Math.round(expo))}</b>`+
       `<em>${nLive} صفقة · ${(100*expo/acc).toFixed(1)}%</em>${bar(Math.min(1,expo/(acc*0.10)),expo>acc*0.08?C.down:C.brass)}</div>`;
   $("n1").textContent=nLive+nWait||"";$("n2").textContent=nSig||"";$("n3").textContent=nw+nl||"";
   const pick=TR.filter(t=>{const s=state(t);
@@ -501,13 +497,13 @@ function render(){
     TAB==="mine"?"ما جات حتى إشارة من وقت بدايتك. التطبيق يدخّلها وحده كي تجي."
     :TAB==="sig"?"ما كاين حتى إشارة قبل تاريخ بدايتك.":"السجلّ خاوي."}</div>`}
   else $("rows").innerHTML=pick.map(t=>{const s=state(t);
-    const [gi,gc,gt]=GL[s.auto]||["wait",C.faint,"—"];
+    const [gi,gk,gt]=GL[s.auto]||["wait","faint","—"];const gc=C[gk]||"currentColor";
     const big=s.done||s.live?usd(s.usd):(s.toEntry!=null?s.toEntry.toFixed(2)+"%":"—");
     const bc=s.done||s.live?((s.usd??0)>=0?C.up:C.down):C.dim;
     const sub=s.done?(s.R!=null?(s.R>=0?"+":"")+s.R.toFixed(2)+"R":""):(s.live?"عائم":"للدخول");
     return `<button class="r" data-id="${esc(t.id)}">
       <span class="coin" style="background:${coinBg(t.sym)}">${esc(t.sym.slice(0,4))}</span>
-      <span class="gl" style="background-image:url(ui/${gi}.png)"></span>
+      <span class="gl" style="--ic:url(ui/${gi}.svg);background:${gc}"></span>
       <span><span class="sym">${esc(t.sym)}</span><span class="tf">${esc(t.tf)}h ${+t.dir>0?"L":"S"}</span>
         <span class="st" style="color:${gc}">${esc(gt)}</span></span>
       <span class="val" style="color:${bc}">${esc(big)}<em>${esc(sub)}</em></span></button>`}).join("");
@@ -644,7 +640,7 @@ function stamp(){
   const bv=document.querySelector('meta[name=build]');
   if(bv&&$("ver"))$("ver").textContent=bv.content;
   const age=LIVE?Math.round((Date.now()-LIVE)/1000):null;
-  $("sync").textContent=(age!=null&&age<300?"● حيّ":"المسح "+SCAN.replace(" UTC","").replace(/-\d{4} /," "));
+  $("sync").textContent=(age!=null&&age<300?"● حيّ":"المسح "+((SCAN.match(/\d{1,2}:\d{2}/)||[SCAN])[0]));
   $("sync").style.color=(age!=null&&age<300)?C.up:"";
 }
 
