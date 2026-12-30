@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>HUNTER</title>
-<meta name="build" content="20261230-0805">
+<meta name="build" content="20261230-0809">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -27,9 +27,7 @@
 --deep:0 1px 0 rgba(255,255,255,.055) inset, 0 1px 3px rgba(0,0,0,.5), 0 10px 26px -12px rgba(0,0,0,.8)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--ground);color:var(--ink)}
-#bar,#hero,#tabs,#rows,#dock>*,#shead,#grid,#notes,#sacts,#cv,#fhead,.fl,#facts{max-width:560px;margin-inline:auto}
-#dock{justify-content:center}#dock>*{width:auto}
-#dock #nc{font-family:"JetBrains Mono",monospace;font-size:15px;color:var(--brass);margin-inline-start:5px}
+#bar,#hero,#tabs,#rows,#shead,#grid,#notes,#sacts,#cv,#fhead,.fl,#facts{max-width:560px;margin-inline:auto}
 body{font:400 15px/1.55 "Rubik","Noto Sans Arabic",system-ui,sans-serif;
 padding:0 0 calc(64px + env(safe-area-inset-bottom)) 0;-webkit-font-smoothing:antialiased}
 .f{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:plaintext}
@@ -44,7 +42,6 @@ body.go #lim>div:nth-child(3){animation:rise .40s cubic-bezier(.2,.9,.28,1) both
 body.go #cfg{animation:rise .34s cubic-bezier(.2,.9,.28,1) both .28s}
 body.go #tabs{animation:rise .34s cubic-bezier(.2,.9,.28,1) both .32s}
 body.go #rows{animation:fade .34s ease-out both .38s}
-body.go #dock{animation:rise .34s cubic-bezier(.2,.9,.28,1) both .34s}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -234,12 +231,7 @@ font:500 15px/1 "JetBrains Mono",monospace;direction:ltr}
 </section>
 
 <style>
-#dock{position:fixed;inset-inline:0;bottom:0;z-index:30;background:var(--ground);
-border-top:1px solid var(--rule);display:flex;padding:0 16px calc(8px + env(safe-area-inset-bottom));padding-top:8px}
-#dock{gap:10px}#dock button{flex:1;padding:12px;border:1px solid var(--rule);border-radius:8px;font-size:18.5px;color:var(--ink);box-shadow:var(--lift);background:var(--ground)}
-#dock #add{border-color:var(--brass);color:var(--brass);font-weight:500}
 </style>
-<nav id="dock"><button id="add">صفقة جديدة</button><button id="exp">انسخ التغييرات<b id="nc"></b></button></nav>
 
 <script>
 const C={};
@@ -541,15 +533,7 @@ function warn(m){const n=$("sync");n.textContent=m;n.style.color=C.down;setTimeo
 
 
 $("thm").onclick=()=>setTheme(document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark");
-$("add").onclick=()=>openForm(null);
-$("exp").onclick=async()=>{
-  const n=localCount();
-  if(!n)return warn("ما كاين حتى تعديل محلّي.");
-  const txt=JSON.stringify(LOCAL);
-  try{await navigator.clipboard.writeText(txt);warn("انتسخ "+n+" تعديل. الصقو في المحادثة.")}
-  catch(e){const a=document.createElement("textarea");a.value=txt;a.style.cssText="position:fixed;inset:0;z-index:99;background:#fff;color:#15181c;font:12px monospace;padding:16px";
-    document.body.appendChild(a);a.select();warn("انسخ النصّ يدوياً ثم ارجع.");a.onblur=()=>a.remove()}};
-function badge(){$("nc").textContent=localCount()||""}
+function badge(){}
 $("close").onclick=closeSheet;$("fclose").onclick=closeForm;
 $("tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{
   TAB=b.dataset.t;$("tabs").querySelectorAll("button").forEach(x=>x.setAttribute("aria-selected",String(x===b)));render()});
@@ -660,7 +644,7 @@ function stamp(){
   const bv=document.querySelector('meta[name=build]');
   if(bv&&$("ver"))$("ver").textContent=bv.content;
   const age=LIVE?Math.round((Date.now()-LIVE)/1000):null;
-  $("sync").textContent=(age!=null&&age<300?"● حيّ":"المسح "+SCAN.replace(" UTC",""));
+  $("sync").textContent=(age!=null&&age<300?"● حيّ":"المسح "+SCAN.replace(" UTC","").replace(/-\d{4} /," "));
   $("sync").style.color=(age!=null&&age<300)?C.up:"";
 }
 
