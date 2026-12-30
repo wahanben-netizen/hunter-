@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30 17:44 UTC",
+ "updated": "2026-12-30 23:42 UTC",
  "signals": [
   {
    "id": "AAVE_6_1798351200",
@@ -13,7 +13,7 @@
    "p0": 99.91,
    "armedAt": 1798351200,
    "fillAt": null,
-   "barsLeft": 28,
+   "barsLeft": 27,
    "weight": 0.8,
    "ratio": 0.973
   },
@@ -157,7 +157,7 @@
    "p0": 0.05104,
    "armedAt": 1797876000,
    "fillAt": null,
-   "barsLeft": 6,
+   "barsLeft": 5,
    "weight": 0.8,
    "ratio": 1.009
   },
@@ -285,7 +285,7 @@
    "p0": 40.047,
    "armedAt": 1798099200,
    "fillAt": null,
-   "barsLeft": 3,
+   "barsLeft": 2,
    "weight": 0.5,
    "ratio": 0.791
   },
@@ -333,7 +333,7 @@
    "p0": 2.4623,
    "armedAt": 1798387200,
    "fillAt": null,
-   "barsLeft": 23,
+   "barsLeft": 22,
    "weight": 0.5,
    "ratio": 0.627
   },
@@ -349,7 +349,7 @@
    "p0": 2.4623,
    "armedAt": 1798437600,
    "fillAt": null,
-   "barsLeft": 32,
+   "barsLeft": 31,
    "weight": 0.8,
    "ratio": 0.627
   },
@@ -381,7 +381,7 @@
    "p0": 0.0305951,
    "armedAt": 1798315200,
    "fillAt": null,
-   "barsLeft": 18,
+   "barsLeft": 17,
    "weight": 0.5,
    "ratio": 0.791
   },
@@ -397,7 +397,7 @@
    "p0": 0.0305951,
    "armedAt": 1798351200,
    "fillAt": null,
-   "barsLeft": 28,
+   "barsLeft": 27,
    "weight": 0.8,
    "ratio": 0.791
   },
@@ -429,7 +429,7 @@
    "p0": 4.6141,
    "armedAt": 1798257600,
    "fillAt": null,
-   "barsLeft": 14,
+   "barsLeft": 13,
    "weight": 0.5,
    "ratio": 1.0
   },
@@ -445,7 +445,7 @@
    "p0": 4.6141,
    "armedAt": 1798264800,
    "fillAt": null,
-   "barsLeft": 24,
+   "barsLeft": 23,
    "weight": 0.8,
    "ratio": 1.0
   },
@@ -509,7 +509,7 @@
    "p0": 0.8341,
    "armedAt": 1797854400,
    "fillAt": null,
-   "barsLeft": 5,
+   "barsLeft": 4,
    "weight": 0.8,
    "ratio": 0.734
   }
