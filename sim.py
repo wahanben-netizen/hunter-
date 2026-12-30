@@ -66,7 +66,7 @@ def setups(sym,k,tfh):
             r2=abs(peak-p0); bk=(peak-L[m]) if up else (H[m]-peak)
             if r2>0 and bk>=CUT*r2 and m>j: got=C[m]; rec["why"]="قطع"; break
         if got is not None:
-            cost=(4.5/1e4)*fill
+            cost=(6.5/1e4)*fill+(0.0822/100)*fill*((m-j)*tfh/24)
             rec["R"]=round(((got-fill)*d-cost)/risk,4); rec["exit"]=int(T[m])
         out.append(rec)
     return out

@@ -2,9 +2,7 @@
 """HUNTER — مسح MACD 4C. يخدم على GitHub Actions كل ساعة ويكتب market.json و signals.json."""
 import json,os,time,urllib.request,statistics as st,datetime as dt
 
-COINS=["BTC","ETH","SOL","ADA","XRP","LTC","LINK","DOT","AVAX","ATOM","XLM","ALGO",
-       "FIL","ETC","BCH","AAVE","UNI","COMP","MKR","SNX","YFI","DASH","ZRX","XTZ",
-       "GRT","MANA","SAND","AXS","APE","CHZ","ICP","NEAR","CRV","BAT","ENJ","EOS"]
+COINS=["AAVE","ADA","ALGO","AVAX","BCH","BTC","DASH","DOGE","DOT","ETC","ETH","GALA","GRT","ICP","LINK","LTC","MANA","NEAR","SAND","SOL","UNI","XLM","XRP","XTZ"]
 TFS=[4,6,8,12]
 RMIN,RMAX=0.618,1.13
 K,EXT,BE,FAILB,CUT=1.0,2.0,0.5,5,0.5
