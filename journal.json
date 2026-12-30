@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29 20:54 UTC",
+ "updated": "2026-12-30 01:57 UTC",
  "start": "2026-12-25",
  "account": 10000.0,
  "phase": 1,
@@ -15,9 +15,9 @@
  "hit_target": null,
  "breach_floor": null,
  "breach_day": null,
- "n_total": 34,
+ "n_total": 35,
  "n_closed": 12,
- "n_open": 1,
+ "n_open": 2,
  "n_pending": 21,
  "win_rate": 8.3,
  "days": {
@@ -35,8 +35,8 @@
   },
   "2026-12-29": {
    "open": 9974.26,
-   "min": 9976.2175,
-   "max": 10013.873500000002,
+   "min": 9945.335500000001,
+   "max": 10036.373500000002,
    "close": 9974.26
   }
  },
@@ -581,6 +581,22 @@
    "p0": 2.4623,
    "armed": 1798444800,
    "fill": null,
+   "exit": null,
+   "why": null,
+   "R": null
+  },
+  {
+   "id": "ALGO_6_1798567200",
+   "sym": "ALGO",
+   "tf": 6,
+   "dir": 1,
+   "weight": 0.8,
+   "entry": 0.11465,
+   "stop": 0.101,
+   "target": 0.14088,
+   "p0": 0.09471,
+   "armed": 1798567200,
+   "fill": 1798567200,
    "exit": null,
    "why": null,
    "R": null
