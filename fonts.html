@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>HUNTER — اختيار الخط</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&family=Mada:wght@400;500;700&family=Readex+Pro:wght@400;500;600&family=Almarai:wght@400;700&family=Noto+Sans+Arabic:wght@400;500;600&family=Cairo:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#15181c;--dim:#5d6672;--faint:#949cab;--rule:#e4e7ec;--ground:#fff;
+      --page:#f4f5f7;--brass:#9a7b24;--up:#1a7f4b;--down:#c0392b}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--page);color:var(--ink);font-family:system-ui,sans-serif;
+     padding:14px 12px 40px;-webkit-text-size-adjust:100%}
+header{max-width:560px;margin:0 auto 16px;display:flex;align-items:baseline;
+       justify-content:space-between;gap:10px}
+header b{font-family:"JetBrains Mono",monospace;font-weight:700;letter-spacing:.22em;
+         font-size:15px;color:var(--brass)}
+header span{font-size:14px;color:var(--dim);line-height:1.5}
+.card{max-width:560px;margin:0 auto 14px;background:var(--ground);border:1px solid var(--rule);
+      border-radius:12px;overflow:hidden;box-shadow:0 1px 2px rgba(20,24,30,.05)}
+.tag{display:flex;align-items:center;justify-content:space-between;gap:8px;
+     padding:9px 14px;border-bottom:1px solid var(--rule);background:#fafbfc}
+.tag i{font-family:"JetBrains Mono",monospace;font-style:normal;font-size:14px;
+       font-weight:500;color:var(--brass)}
+.tag em{font-style:normal;font-size:12.5px;color:var(--faint)}
+.demo{padding:14px}
+.n{font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+
+/* نفس أحجام التطبيق */
+.hd{font-size:23px;font-weight:600;margin-bottom:6px}
+.sub{font-size:13px;color:var(--dim);margin-bottom:12px;line-height:1.6}
+.big{font-size:30px;font-weight:700;letter-spacing:-.01em}
+.slash{font-size:18px;color:var(--faint)}
+.cells{display:flex;gap:8px;margin:12px 0;border-top:1px solid var(--rule);
+       border-bottom:1px solid var(--rule);padding:10px 0}
+.cell{flex:1;text-align:center}
+.cell u{display:block;text-decoration:none;font-size:13px;color:var(--dim);margin-bottom:3px}
+.cell s{display:block;text-decoration:none;font-size:18px;font-weight:600}
+.row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--rule)}
+.row:last-child{border-bottom:0}
+.dot{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;
+     font-family:"JetBrains Mono",monospace;font-size:9px;font-weight:700;color:#fff}
+.mid{flex:1;min-width:0}
+.mid b{display:block;font-size:18.5px;font-weight:500}
+.mid b small{font-size:15px;font-weight:400;color:var(--faint)}
+.mid u{text-decoration:none;font-size:13px;color:var(--dim)}
+.amt{text-align:start;font-size:18.5px;font-weight:500}
+.amt u{display:block;text-decoration:none;font-size:13px;font-weight:400;color:var(--faint)}
+.pick{display:block;width:100%;padding:13px;border:0;border-top:1px solid var(--rule);
+      background:#fff;color:var(--brass);font-size:17px;font-weight:600;font-family:inherit}
+.pick:active{background:#faf7ee}
+.got{position:fixed;inset-inline:0;bottom:0;padding:16px 14px calc(16px + env(safe-area-inset-bottom));
+     background:var(--ink);color:#fff;font-size:17px;text-align:center;
+     transform:translateY(110%);transition:transform .22s ease}
+.got.on{transform:none}
+.got b{color:#e8c457}
+footer{max-width:560px;margin:22px auto 0;font-size:13.5px;color:var(--dim);line-height:1.75}
+</style>
+</head>
+<body>
+
+<header>
+  <b>HUNTER</b>
+  <span>اقرا كلّ واحد مليح، وانقر <b style="color:var(--brass);font-family:inherit;letter-spacing:0">هذا هو</b> تحت اللي يعجبك.</span>
+</header>
+
+<div id="list"></div>
+
+<footer>
+  الأحجام هنا هي بالضبط أحجام التطبيق دركا. إذا كان كامل صغير عليك، قل لي
+  «كبّر» وأنا نزيد فوق الخط اللي اخترتو.
+</footer>
+
+<div class="got" id="got"></div>
+
+<script>
+const FONTS=[
+ ["Tajawal","تجوال","هندسي حديث · الأكثر استعمالاً في تطبيقات الدفع الخليجية"],
+ ["Mada","مدى","مصمّم للوحات والتطبيقات · حروفه واسعة ومفتوحة"],
+ ["Readex Pro","ريدكس برو","مصنوع خصّيصاً لأقصى وضوح في القراءة"],
+ ["Almarai","المراعي","سعودي · الوضوح على الشاشة هو كلّ هدفه"],
+ ["Noto Sans Arabic","نوتو سانس","خط أندرويد الأساسي · محايد وما يغلطش"],
+ ["Cairo","القاهرة","اللي راه مستعمل دركا"]
+];
+const COINS=[["NEAR","#6d3fd4"],["SAND","#c2185b"],["UNI","#8e24aa"]];
+
+document.getElementById("list").innerHTML=FONTS.map(([f,ar,note],i)=>`
+<div class="card" style="font-family:'${f}',sans-serif">
+  <div class="tag" style="font-family:system-ui,sans-serif">
+    <i>${f}</i><em>${note}</em>
+  </div>
+  <div class="demo">
+    <div class="hd">المرحلة 1 · الهدف <span class="n">10%+</span></div>
+    <div class="sub">يخدم · <span class="n">12</span> مغلقة · <span class="n">2</span> تخدم ·
+      <span class="n">8.3%</span> فوز · تراجع <span class="n">1.46%</span></div>
+    <div><span class="big n">10,074</span> <span class="slash n">/ 11,000</span></div>
+    <div class="cells">
+      <div class="cell"><u>معرّض الآن</u><s class="n">300</s></div>
+      <div class="cell"><u>المخاطرة %</u><s class="n">1.5</s></div>
+      <div class="cell"><u>للأرضية</u><s class="n" style="color:var(--up)">+1,070</s></div>
+    </div>
+    ${COINS.map(([c,col],k)=>`
+    <div class="row">
+      <div class="dot" style="background:${col}">${c}</div>
+      <div class="mid"><b>${c}<small> ${[4,6,8][k]}h</small></b><u>تنتظر الدخول</u></div>
+      <div class="amt n" style="color:var(--down)">${["-13.56%","-6.10%","-9.56%"][k]}
+        <u style="font-family:'${f}',sans-serif">للدخول</u></div>
+    </div>`).join("")}
+  </div>
+  <button class="pick" data-f="${f}" data-ar="${ar}">هذا هو</button>
+</div>`).join("");
+
+const got=document.getElementById("got");
+document.querySelectorAll(".pick").forEach(b=>b.onclick=()=>{
+  got.innerHTML=`اخترت <b>${b.dataset.f}</b> (${b.dataset.ar}) — قل لي الاسم في المحادثة ونبدّلو.`;
+  got.classList.add("on");
+  clearTimeout(window._t); window._t=setTimeout(()=>got.classList.remove("on"),6000);
+});
+</script>
+</body>
+</html>
