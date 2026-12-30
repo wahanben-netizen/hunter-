@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30 01:57 UTC",
+ "updated": "2026-12-30 09:28 UTC",
  "start": "2026-12-25",
  "account": 10000.0,
  "phase": 1,
@@ -15,9 +15,9 @@
  "hit_target": null,
  "breach_floor": null,
  "breach_day": null,
- "n_total": 35,
+ "n_total": 37,
  "n_closed": 12,
- "n_open": 2,
+ "n_open": 4,
  "n_pending": 21,
  "win_rate": 8.3,
  "days": {
@@ -37,6 +37,12 @@
    "open": 9974.26,
    "min": 9945.335500000001,
    "max": 10036.373500000002,
+   "close": 9974.26
+  },
+  "2026-12-30": {
+   "open": 9974.26,
+   "min": 9934.408000000001,
+   "max": 9953.8855,
    "close": 9974.26
   }
  },
@@ -597,6 +603,38 @@
    "p0": 0.09471,
    "armed": 1798567200,
    "fill": 1798567200,
+   "exit": null,
+   "why": null,
+   "R": null
+  },
+  {
+   "id": "ALGO_8_1798588800",
+   "sym": "ALGO",
+   "tf": 8,
+   "dir": 1,
+   "weight": 1.2,
+   "entry": 0.11465,
+   "stop": 0.101,
+   "target": 0.14088,
+   "p0": 0.09471,
+   "armed": 1798588800,
+   "fill": 1798588800,
+   "exit": null,
+   "why": null,
+   "R": null
+  },
+  {
+   "id": "DASH_4_1798588800",
+   "sym": "DASH",
+   "tf": 4,
+   "dir": 1,
+   "weight": 0.5,
+   "entry": 31.45,
+   "stop": 26.82,
+   "target": 35.44,
+   "p0": 27.14,
+   "armed": 1798588800,
+   "fill": 1798603200,
    "exit": null,
    "why": null,
    "R": null

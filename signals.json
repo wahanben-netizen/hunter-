@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30 01:55 UTC",
+ "updated": "2026-12-30 09:27 UTC",
  "signals": [
   {
    "id": "ADA_4_1798257600",
@@ -45,7 +45,7 @@
    "p0": 0.8341,
    "armedAt": 1797854400,
    "fillAt": null,
-   "barsLeft": 7,
+   "barsLeft": 6,
    "weight": 0.8,
    "ratio": 0.734
   },
@@ -61,7 +61,7 @@
    "p0": 40.047,
    "armedAt": 1798099200,
    "fillAt": null,
-   "barsLeft": 7,
+   "barsLeft": 5,
    "weight": 0.5,
    "ratio": 0.791
   },
@@ -173,7 +173,7 @@
    "p0": 1.0014,
    "armedAt": 1798308000,
    "fillAt": null,
-   "barsLeft": 28,
+   "barsLeft": 27,
    "weight": 0.8,
    "ratio": 0.848
   },
@@ -189,7 +189,7 @@
    "p0": 1.0014,
    "armedAt": 1798387200,
    "fillAt": null,
-   "barsLeft": 34,
+   "barsLeft": 33,
    "weight": 1.2,
    "ratio": 0.848
   },
@@ -226,6 +226,22 @@
    "ratio": 0.685
   },
   {
+   "id": "ALGO_8_1798588800",
+   "sym": "ALGO",
+   "tf": "8",
+   "dir": "1",
+   "status": "open",
+   "entry": 0.11465,
+   "stop": 0.101,
+   "target": 0.14088,
+   "p0": 0.09471,
+   "armedAt": 1798588800,
+   "fillAt": 1798588800,
+   "barsLeft": null,
+   "weight": 1.2,
+   "ratio": 0.685
+  },
+  {
    "id": "ETC_6_1798264800",
    "sym": "ETC",
    "tf": "6",
@@ -253,7 +269,7 @@
    "p0": 5.24,
    "armedAt": 1797926400,
    "fillAt": null,
-   "barsLeft": 18,
+   "barsLeft": 17,
    "weight": 1.2,
    "ratio": 0.885
   },
@@ -285,7 +301,7 @@
    "p0": 99.91,
    "armedAt": 1798351200,
    "fillAt": null,
-   "barsLeft": 30,
+   "barsLeft": 29,
    "weight": 0.8,
    "ratio": 0.973
   },
@@ -301,7 +317,7 @@
    "p0": 4.6141,
    "armedAt": 1798257600,
    "fillAt": null,
-   "barsLeft": 18,
+   "barsLeft": 16,
    "weight": 0.5,
    "ratio": 1.0
   },
@@ -317,7 +333,7 @@
    "p0": 4.6141,
    "armedAt": 1798264800,
    "fillAt": null,
-   "barsLeft": 26,
+   "barsLeft": 25,
    "weight": 0.8,
    "ratio": 1.0
   },
@@ -333,7 +349,7 @@
    "p0": 5.3101,
    "armedAt": 1797926400,
    "fillAt": null,
-   "barsLeft": 18,
+   "barsLeft": 17,
    "weight": 1.2,
    "ratio": 0.632
   },
@@ -349,7 +365,7 @@
    "p0": 4.6141,
    "armedAt": 1798272000,
    "fillAt": null,
-   "barsLeft": 30,
+   "barsLeft": 29,
    "weight": 1.2,
    "ratio": 1.0
   },
@@ -365,7 +381,7 @@
    "p0": 10.76,
    "armedAt": 1798300800,
    "fillAt": null,
-   "barsLeft": 21,
+   "barsLeft": 19,
    "weight": 0.5,
    "ratio": 0.726
   },
@@ -381,7 +397,7 @@
    "p0": 0.12388,
    "armedAt": 1797854400,
    "fillAt": null,
-   "barsLeft": 7,
+   "barsLeft": 6,
    "weight": 0.8,
    "ratio": 0.683
   },
@@ -397,25 +413,9 @@
    "p0": 0.12388,
    "armedAt": 1798444800,
    "fillAt": null,
-   "barsLeft": 36,
+   "barsLeft": 35,
    "weight": 1.2,
    "ratio": 0.747
-  },
-  {
-   "id": "YFI_4_1798012800",
-   "sym": "YFI",
-   "tf": "4",
-   "dir": "1",
-   "status": "pending",
-   "entry": 1500.0,
-   "stop": 1361.09,
-   "target": 1799.85,
-   "p0": 1280.62,
-   "armedAt": 1798012800,
-   "fillAt": null,
-   "barsLeft": 1,
-   "weight": 0.5,
-   "ratio": 0.633
   },
   {
    "id": "YFI_4_1798315200",
@@ -429,7 +429,7 @@
    "p0": 1500.0,
    "armedAt": 1798315200,
    "fillAt": null,
-   "barsLeft": 22,
+   "barsLeft": 20,
    "weight": 0.5,
    "ratio": 0.944
   },
@@ -445,7 +445,7 @@
    "p0": 1511.88,
    "armedAt": 1798351200,
    "fillAt": null,
-   "barsLeft": 30,
+   "barsLeft": 29,
    "weight": 0.8,
    "ratio": 0.87
   },
@@ -461,9 +461,25 @@
    "p0": 1511.88,
    "armedAt": 1798416000,
    "fillAt": null,
-   "barsLeft": 35,
+   "barsLeft": 34,
    "weight": 1.2,
    "ratio": 0.87
+  },
+  {
+   "id": "DASH_4_1798588800",
+   "sym": "DASH",
+   "tf": "4",
+   "dir": "1",
+   "status": "open",
+   "entry": 31.45,
+   "stop": 26.82,
+   "target": 35.44,
+   "p0": 27.14,
+   "armedAt": 1798588800,
+   "fillAt": 1798603200,
+   "barsLeft": null,
+   "weight": 0.5,
+   "ratio": 1.074
   },
   {
    "id": "DASH_8_1797926400",
@@ -477,7 +493,7 @@
    "p0": 30.73,
    "armedAt": 1797926400,
    "fillAt": null,
-   "barsLeft": 18,
+   "barsLeft": 17,
    "weight": 1.2,
    "ratio": 0.8
   },
@@ -493,7 +509,7 @@
    "p0": 0.068613,
    "armedAt": 1797840000,
    "fillAt": null,
-   "barsLeft": 15,
+   "barsLeft": 14,
    "weight": 1.2,
    "ratio": 1.069
   },
@@ -541,7 +557,7 @@
    "p0": 0.0305951,
    "armedAt": 1798315200,
    "fillAt": null,
-   "barsLeft": 22,
+   "barsLeft": 20,
    "weight": 0.5,
    "ratio": 0.791
   },
@@ -557,7 +573,7 @@
    "p0": 0.0305951,
    "armedAt": 1798351200,
    "fillAt": null,
-   "barsLeft": 30,
+   "barsLeft": 29,
    "weight": 0.8,
    "ratio": 0.791
   },
@@ -573,7 +589,7 @@
    "p0": 0.0305951,
    "armedAt": 1798387200,
    "fillAt": null,
-   "barsLeft": 34,
+   "barsLeft": 33,
    "weight": 1.2,
    "ratio": 0.791
   },
@@ -589,7 +605,7 @@
    "p0": 0.5546,
    "armedAt": 1798351200,
    "fillAt": null,
-   "barsLeft": 30,
+   "barsLeft": 29,
    "weight": 0.8,
    "ratio": 1.096
   },
@@ -605,7 +621,7 @@
    "p0": 0.5546,
    "armedAt": 1798387200,
    "fillAt": null,
-   "barsLeft": 34,
+   "barsLeft": 33,
    "weight": 1.2,
    "ratio": 1.096
   },
@@ -637,7 +653,7 @@
    "p0": 0.05637,
    "armedAt": 1797811200,
    "fillAt": null,
-   "barsLeft": 5,
+   "barsLeft": 4,
    "weight": 0.8,
    "ratio": 0.727
   },
@@ -653,7 +669,7 @@
    "p0": 0.05637,
    "armedAt": 1797868800,
    "fillAt": null,
-   "barsLeft": 16,
+   "barsLeft": 15,
    "weight": 1.2,
    "ratio": 0.727
   },
@@ -669,7 +685,7 @@
    "p0": 0.006936,
    "armedAt": 1798351200,
    "fillAt": null,
-   "barsLeft": 30,
+   "barsLeft": 29,
    "weight": 0.8,
    "ratio": 0.882
   },
@@ -685,7 +701,7 @@
    "p0": 0.006936,
    "armedAt": 1798416000,
    "fillAt": null,
-   "barsLeft": 35,
+   "barsLeft": 34,
    "weight": 1.2,
    "ratio": 0.882
   },
@@ -701,7 +717,7 @@
    "p0": 2.4623,
    "armedAt": 1798387200,
    "fillAt": null,
-   "barsLeft": 27,
+   "barsLeft": 25,
    "weight": 0.5,
    "ratio": 0.627
   },
@@ -717,7 +733,7 @@
    "p0": 2.4623,
    "armedAt": 1798437600,
    "fillAt": null,
-   "barsLeft": 34,
+   "barsLeft": 33,
    "weight": 0.8,
    "ratio": 0.627
   },
@@ -733,7 +749,7 @@
    "p0": 2.4623,
    "armedAt": 1798444800,
    "fillAt": null,
-   "barsLeft": 36,
+   "barsLeft": 35,
    "weight": 1.2,
    "ratio": 0.627
   }
