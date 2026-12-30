@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>HUNTER</title>
-<meta name="build" content="20261230-0829">
+<meta name="build" content="20261230-0848">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -34,6 +34,10 @@ padding:0 0 calc(64px + env(safe-area-inset-bottom)) 0;-webkit-font-smoothing:an
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 @keyframes rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pul{0%,100%{opacity:1}50%{opacity:.25}}
+#hsplit{display:flex;gap:14px;margin-top:5px;font-size:14px;color:var(--dim);flex-wrap:wrap}
+#hsplit b{font-family:"JetBrains Mono",monospace;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:plaintext}
+#hsplit .lv b::after{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--up);margin-inline-start:6px;vertical-align:middle;animation:pul 2s ease-in-out infinite}
 body.go #bar{animation:fade .24s ease-out both}
 body.go #hero{animation:rise .40s cubic-bezier(.2,.9,.28,1) both .04s}
 body.go #lim>div:nth-child(1){animation:rise .40s cubic-bezier(.2,.9,.28,1) both .12s}
@@ -42,7 +46,13 @@ body.go #lim>div:nth-child(3){animation:rise .40s cubic-bezier(.2,.9,.28,1) both
 body.go #cfg{animation:rise .34s cubic-bezier(.2,.9,.28,1) both .28s}
 body.go #tabs{animation:rise .34s cubic-bezier(.2,.9,.28,1) both .32s}
 body.go #rows{animation:fade .34s ease-out both .38s}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){
+ *,*::before,*::after{transition-duration:.01ms!important}
+ body.go #bar,body.go #hero,body.go #lim>div,body.go #cfg,body.go #tabs,body.go #rows{animation:fade .34s ease-out both!important}
+ body.go #lim>div:nth-child(2){animation-delay:.07s!important}
+ body.go #lim>div:nth-child(3){animation-delay:.14s!important}
+ body.go #tabs{animation-delay:.2s!important} body.go #rows{animation-delay:.26s!important}
+ #hsplit .lv b::after{animation:none!important}}
 </style>
 </head>
 <body>
@@ -100,7 +110,7 @@ direction:ltr;unicode-bidi:plaintext;margin-top:3px}
   <div class="card" id="top">
     <div id="ph"><span id="phl">—</span><span id="phd"></span></div>
     <div id="thead">
-      <div id="tnum"><div id="heq">—</div></div>
+      <div id="tnum"><div id="heq">—</div><div id="hsplit"></div></div>
       <div id="ring"><canvas id="ringc"></canvas><div id="ringt"><div><b id="rpct">—</b><span>للهدف</span></div></div></div>
     </div>
     <canvas id="eqc"></canvas>
@@ -468,6 +478,11 @@ function render(){
   $("heq").innerHTML=`${esc(Math.round(eq).toLocaleString("en-US"))}`+
     (tgt?` <small>/ ${esc(Math.round(tgt).toLocaleString("en-US"))}</small>`:"");
   $("heq").style.color=eq>=acc?C.ink:C.down;
+  {const n=x=>(x<0?"−":"")+"$"+Math.abs(Math.round(x)).toLocaleString("en-US");
+   $("hsplit").innerHTML=nLive
+     ?`<span>مغلق <b>${n(bal)}</b></span><span class="lv">عائم <b style="color:${fl>=0?C.up:C.down}">`
+       +`${fl>=0?"+":""}${n(fl)}</b></span>`
+     :`<span>كلّو مغلق · ما كاين عائم</span>`;}
   const prog=tgt?Math.max(0,Math.min(1,(eq-acc)/(tgt-acc))):0;
   $("pfill").style.width=(prog*100).toFixed(1)+"%";
   $("pbar").style.display="none";
@@ -615,7 +630,7 @@ async function loadMarket(){
 let SCAN="—",LIVE=0,TICKING=false;
 async function tick(){
   if(TICKING)return; TICKING=true;
-  const syms=[...new Set(TR.map(t=>t.sym))].slice(0,24);
+  const syms=[...new Set(TR.filter(t=>t.status!=="closed"&&!t.exitWhy).map(t=>t.sym))];
   let ok=0;
   await Promise.all(syms.map(async s=>{
     try{const r=await fetch(`https://api.exchange.coinbase.com/products/${encodeURIComponent(s)}-USD/ticker`,{cache:"no-store"});

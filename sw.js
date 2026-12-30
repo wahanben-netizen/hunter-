@@ -1,7 +1,7 @@
-// HUNTER — 20261230-0829
+// HUNTER — 20261230-0848
 // الصفحة والبيانات: الشبكة أوّلاً (باش التحديث يوصل فوراً)، والذاكرة للطوارئ.
 // الأيقونات: الذاكرة أوّلاً.
-const V="hunter-20261230-0829";
+const V="hunter-20261230-0848";
 const ICONS=["./icon-192.png","./icon-512.png","./icon-180.png","./icon-32.png","./manifest.webmanifest",
 "./ui/candle.svg","./ui/clock.svg","./ui/arch.svg","./ui/run.svg","./ui/wait.svg",
 "./ui/stop.svg","./ui/tgt.svg","./ui/floor.svg","./ui/day.svg","./ui/expo.svg"];
