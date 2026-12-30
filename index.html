@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>HUNTER</title>
-<meta name="build" content="20261230-0855">
+<meta name="build" content="20261230-1241">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -409,11 +409,23 @@ function chart(t,s){
   g.textBaseline="middle";
   L.forEach(([p,col,lab,w])=>{const y=Y(p);if(!isFinite(y))return;
     g.strokeStyle=col;g.lineWidth=w;g.globalAlpha=lab==="تعادل"?.6:.9;
-    g.beginPath();g.moveTo(PL,y);g.lineTo(W-PR+4,y);g.stroke();g.globalAlpha=1;
-    g.fillStyle=col;g.textAlign="left";
-    g.font='500 17.5px "JetBrains Mono",monospace';g.fillText(dg(p),W-PR+10,y);
-    g.fillStyle=C.faint;g.font='15px "Almarai","Noto Sans Arabic",sans-serif';
-    g.textAlign="right";g.fillText(lab,W-4,y)});
+    g.beginPath();g.moveTo(PL,y);g.lineTo(W-PR+4,y);g.stroke();g.globalAlpha=1;});
+  // الكلمة داخل الرسم في بداية الخطّ · الرقم في الخانة اليمنى وحدو · مع إبعاد عمودي
+  const LB=L.map(([p,col,lab])=>({y:Y(p),p,col,lab})).filter(o=>isFinite(o.y))
+            .sort((a,b)=>a.y-b.y);
+  g.textAlign="left"; let prev=-999;
+  LB.forEach(o=>{
+    let ly=Math.min(Math.max(o.y,prev+20),H-PB-3); prev=ly;
+    g.font='700 14px "Almarai","Noto Sans Arabic",sans-serif';
+    const tw=g.measureText(o.lab).width;
+    g.globalAlpha=.9;g.fillStyle=C.ground;
+    g.beginPath();g.roundRect(PL+2,ly-10,tw+10,20,5);g.fill();g.globalAlpha=1;
+    g.fillStyle=o.col;g.fillText(o.lab,PL+7,ly);
+    if(Math.abs(ly-o.y)>2){g.strokeStyle=o.col;g.lineWidth=1;g.globalAlpha=.45;
+      g.beginPath();g.moveTo(W-PR+5,o.y);g.lineTo(W-PR+5,ly);g.stroke();g.globalAlpha=1;
+      g.fillStyle=o.col;}
+    g.font='600 17.5px "JetBrains Mono",monospace';g.fillText(dg(o.p),W-PR+10,ly);
+  });
 }
 
 function openSheet(id){
