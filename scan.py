@@ -8,6 +8,23 @@ RMIN,RMAX=0.618,1.13
 K,EXT,BE,FAILB,CUT=1.0,2.0,0.8,5,0.5
 MINSTOP,WAIT=0.03,40
 LAD={4:0.5,6:0.8,8:1.2,12:1.2}
+SMTLO=0.5                        # وزن الصفقة اللي ما فيهاش تباعد SMT مع بيتكوين
+BTCREF={}                        # {فريم: {ختم زمني: (قمّة، قاع)}} — مرجع المقارنة
+_KC={}                           # ذاكرة الشموع الساعية حتى لا تُجلب العملة مرّتين
+
+def smt_of(sym,T,H,L,iB,up,tfh):
+    """تباعد SMT: العملة تخطف سيولة الشمعة السابقة عند B وبيتكوين لا يخطفها."""
+    if sym=="BTC" or iB<=0: return 1
+    m=BTCREF.get(tfh)
+    if not m: return 1
+    a=m.get(int(T[iB])); b=m.get(int(T[iB-1]))
+    if not a or not b: return 1
+    me=(L[iB]<L[iB-1]) if up else (H[iB]>H[iB-1])
+    rf=(a[1]<b[1])     if up else (a[0]>b[0])
+    return 1 if (me and not rf) else 0
+
+def wgt(tfh,late,sm):
+    return LAD[tfh]*(0.5 if late else 1.0)*(1.0 if sm else SMTLO)
 NEED_H=3400                      # ساعة من التاريخ لكل عملة
 
 def get(u,tries=4):
@@ -20,6 +37,7 @@ def get(u,tries=4):
             time.sleep(1.2*(t+1))
 
 def hourly(sym):
+    if sym in _KC: return _KC[sym]
     end=int(time.time()//3600*3600); start=end-NEED_H*3600
     rows={}; t=start
     while t<end:
@@ -27,7 +45,18 @@ def hourly(sym):
         if isinstance(d,list):
             for c in d: rows[int(c[0])]=[int(c[0]),float(c[3]),float(c[2]),float(c[1]),float(c[4])]
         t+=300*3600; time.sleep(0.16)
-    return [rows[k] for k in sorted(rows)]
+    _KC[sym]=[rows[k] for k in sorted(rows)]
+    return _KC[sym]
+
+def build_ref():
+    """يبني مرجع بيتكوين لكل فريم — لازم قبل أي مسح."""
+    kb=hourly("BTC")
+    if len(kb)<400: print("تحذير: مرجع BTC ناقص",len(kb)); return
+    for tfh in TFS:
+        kk=agg(kb,tfh*3600)
+        if kk and kk[-1][0]+tfh*3600>time.time(): kk=kk[:-1]
+        BTCREF[tfh]={int(x[0]):(x[2],x[3]) for x in kk}
+    print("مرجع BTC:",{t:len(BTCREF.get(t,{})) for t in TFS})
 
 def agg(k,secs):
     out=[];cur=None;b=None
@@ -71,6 +100,9 @@ def scan_tf(sym,k,tfh):
         if imp<=0 or c1-c0+1<2: continue
         if not ((hs[c1]>hs[c1-1]) if up else (hs[c1]<hs[c1-1])): continue
         pB=min(L[c0:c1+1]) if up else max(H[c0:c1+1])
+        _rb=range(c0,c1+1)
+        iB=min(_rb,key=lambda q:L[q]) if up else max(_rb,key=lambda q:H[q])
+        sm=smt_of(sym,T,H,L,iB,up,tfh)
         ab=abs(pA-pB)
         if not (RMIN<ab/imp<=RMAX) or ab/pA<MINSTOP: continue
         if (L[c1+1]<=pB) if up else (H[c1+1]>=pB): continue
@@ -88,16 +120,17 @@ def scan_tf(sym,k,tfh):
             if (H[j]>=pA) if up else (L[j]<=pA): fill=T[j]; bars_to_fill=j-c1-2; break
             if (C[j]<p0) if up else (C[j]>p0): break
         left=WAIT-(len(C)-1-(c1+2))
-        w=LAD[tfh]*(0.5 if (bars_to_fill is not None and bars_to_fill>=12) else 1.0)
+        w=wgt(tfh,bars_to_fill is not None and bars_to_fill>=12,sm)
         out.append(dict(id=f"{sym}_{tfh}_{int(armed)}",sym=sym,tf=str(tfh),dir=str(d),
             status=("open" if fill else "pending"),entry=round(pA,8),stop=round(sl,8),
             target=round(tgt,8),p0=round(p0,8),armedAt=int(armed),
             fillAt=(int(fill) if fill else None),barsLeft=(max(0,left) if not fill else None),
-            weight=round(w,2),ratio=round(ab/imp,3)))
+            weight=round(w,2),ratio=round(ab/imp,3),smt=sm))
     return out
 
 def main():
     series={}; sigs=[]
+    build_ref()
     for sym in COINS:
         k=hourly(sym)
         if len(k)<400: print("تخطّي",sym,len(k)); continue

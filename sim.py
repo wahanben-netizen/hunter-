@@ -30,6 +30,9 @@ def setups(sym,k,tfh):
         if imp<=0 or c1-c0+1<2: continue
         if not ((hs[c1]>hs[c1-1]) if up else (hs[c1]<hs[c1-1])): continue
         pB=min(L[c0:c1+1]) if up else max(H[c0:c1+1])
+        _rb=range(c0,c1+1)
+        iB=min(_rb,key=lambda q:L[q]) if up else max(_rb,key=lambda q:H[q])
+        sm=S.smt_of(sym,T,H,L,iB,up,tfh)
         ab=abs(pA-pB)
         if not (S.RMIN<ab/imp<=S.RMAX) or ab/pA<S.MINSTOP: continue
         if (L[c1+1]<=pB) if up else (H[c1+1]>=pB): continue
@@ -45,10 +48,10 @@ def setups(sym,k,tfh):
         for q in range(c1+2,min(c1+2+S.WAIT,len(C))):
             if (H[q]>=pA) if up else (L[q]<=pA): j=q; break
             if (C[q]<p0) if up else (C[q]>p0): break
-        w=S.LAD[tfh]*(0.5 if (j is not None and j-c1-2>=12) else 1.0)
+        w=S.wgt(tfh,j is not None and j-c1-2>=12,sm)
         rec=dict(id=f"{sym}_{tfh}_{int(T[c1+2])}",sym=sym,tf=tfh,dir=d,weight=round(w,2),
                  entry=pA,stop=sl0,target=tgt,p0=p0,armed=int(T[c1+2]),
-                 fill=None,exit=None,why=None,R=None,path=[])
+                 fill=None,exit=None,why=None,R=None,path=[],smt=sm)
         if j is None: out.append(rec); continue
         fill=pA; risk=abs(fill-sl0); rec["fill"]=int(T[j])
         if risk<=0: continue
@@ -75,6 +78,7 @@ def cet_day(ts): return dt.datetime.utcfromtimestamp(ts-(-3600)).strftime("%Y-%m
 
 def main():
     all_tr=[]; last_price={}
+    S.build_ref()
     for sym in S.COINS:
         k=S.hourly(sym)
         if len(k)<400: continue
