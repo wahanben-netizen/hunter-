@@ -10,7 +10,7 @@ START=dt.datetime.strptime(CFG["start"],"%Y-%m-%d").replace(tzinfo=dt.timezone.u
 ACC=float(CFG["account"]); RISK=float(CFG["risk_pct"])/100.0
 PHASE=int(CFG["phase"]); TGT=ACC*(1.10 if PHASE==1 else 1.05)
 FLOOR=ACC*0.90; DAYCAP=ACC*0.05
-BE_R,FAILB,CUT=0.5,5,0.5
+BE_R,FAILB,CUT=0.8,5,0.5
 
 def setups(sym,k,tfh):
     """كل الإعدادات من تاريخ البداية، بدورة حياة كاملة ومسار العائم."""

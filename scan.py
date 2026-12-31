@@ -5,7 +5,7 @@ import json,os,time,urllib.request,statistics as st,datetime as dt
 COINS=["AAVE","ADA","ALGO","AVAX","BCH","BTC","DASH","DOGE","DOT","ETC","ETH","GALA","GRT","ICP","LINK","LTC","MANA","NEAR","SAND","SOL","UNI","XLM","XRP","XTZ"]
 TFS=[4,6,8,12]
 RMIN,RMAX=0.618,1.13
-K,EXT,BE,FAILB,CUT=1.0,2.0,0.5,5,0.5
+K,EXT,BE,FAILB,CUT=1.0,2.0,0.8,5,0.5
 MINSTOP,WAIT=0.03,40
 LAD={4:0.5,6:0.8,8:1.2,12:1.2}
 NEED_H=3400                      # ساعة من التاريخ لكل عملة
