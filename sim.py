@@ -48,10 +48,11 @@ def setups(sym,k,tfh):
         for q in range(c1+2,min(c1+2+S.WAIT,len(C))):
             if (H[q]>=pA) if up else (L[q]<=pA): j=q; break
             if (C[q]<p0) if up else (C[q]>p0): break
-        w=S.wgt(tfh,j is not None and j-c1-2>=12,sm)
+        late=bool(j is not None and j-c1-2>=12)
+        w=S.wgt(tfh,late,sm)
         rec=dict(id=f"{sym}_{tfh}_{int(T[c1+2])}",sym=sym,tf=tfh,dir=d,weight=round(w,2),
                  entry=pA,stop=sl0,target=tgt,p0=p0,armed=int(T[c1+2]),
-                 fill=None,exit=None,why=None,R=None,path=[],smt=sm)
+                 fill=None,exit=None,why=None,R=None,path=[],smt=sm,late=late)
         if j is None: out.append(rec); continue
         fill=pA; risk=abs(fill-sl0); rec["fill"]=int(T[j])
         if risk<=0: continue
@@ -88,6 +89,9 @@ def main():
             if kk and kk[-1][0]+tfh*3600>time.time(): kk=kk[:-1]
             all_tr+=setups(sym,kk,tfh)
     all_tr.sort(key=lambda x:x["armed"])
+    S.breadth(all_tr,"armed")                       # الاتّساع يحتاج كل الإعدادات
+    for t in all_tr:
+        t["weight"]=round(S.wgt(t["tf"],t["late"],t["smt"],1 if t["breadth"]>=S.BRCUT else 0),2)
     # ---- منحنى الرصيد ساعة بساعة ----
     pts={}
     for t in all_tr:

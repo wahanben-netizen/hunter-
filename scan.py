@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """HUNTER — مسح MACD 4C. يخدم على GitHub Actions كل ساعة ويكتب market.json و signals.json."""
-import json,os,time,urllib.request,statistics as st,datetime as dt
+import json,os,time,bisect,urllib.request,statistics as st,datetime as dt
 
 COINS=["AAVE","ADA","ALGO","AVAX","BCH","BTC","DASH","DOGE","DOT","ETC","ETH","GALA","GRT","ICP","LINK","LTC","MANA","NEAR","SAND","SOL","UNI","XLM","XRP","XTZ"]
 TFS=[4,6,8,12]
@@ -9,6 +9,8 @@ K,EXT,BE,FAILB,CUT=1.0,2.0,0.8,5,0.5
 MINSTOP,WAIT=0.03,40
 LAD={4:0.5,6:0.8,8:1.2,12:1.2}
 SMTLO=0.5                        # وزن الصفقة اللي ما فيهاش تباعد SMT مع بيتكوين
+BRLO=0.5                         # وزن الصفقة في سوق ضيّق الاتّساع
+BRCUT,BRWIN=5,3*86400            # اتّساع: إعدادات في 72س عبر العملات (معاير على 24 عملة)
 BTCREF={}                        # {فريم: {ختم زمني: (قمّة، قاع)}} — مرجع المقارنة
 _KC={}                           # ذاكرة الشموع الساعية حتى لا تُجلب العملة مرّتين
 
@@ -23,8 +25,16 @@ def smt_of(sym,T,H,L,iB,up,tfh):
     rf=(a[1]<b[1])     if up else (a[0]>b[0])
     return 1 if (me and not rf) else 0
 
-def wgt(tfh,late,sm):
-    return LAD[tfh]*(0.5 if late else 1.0)*(1.0 if sm else SMTLO)
+def wgt(tfh,late,sm,br=1):
+    return LAD[tfh]*(0.5 if late else 1.0)*(1.0 if sm else SMTLO)*(1.0 if br else BRLO)
+
+def breadth(sigs,key='armedAt'):
+    """يحسب اتّساع السوق لكل إعداد: كم إعداد سبقه في 72 ساعة عبر كل العملات."""
+    a=sorted(int(x[key]) for x in sigs)
+    for x in sigs:
+        t=int(x[key])
+        x['breadth']=bisect.bisect_left(a,t)-bisect.bisect_left(a,t-BRWIN)
+    return sigs
 NEED_H=3400                      # ساعة من التاريخ لكل عملة
 
 def get(u,tries=4):
@@ -120,12 +130,13 @@ def scan_tf(sym,k,tfh):
             if (H[j]>=pA) if up else (L[j]<=pA): fill=T[j]; bars_to_fill=j-c1-2; break
             if (C[j]<p0) if up else (C[j]>p0): break
         left=WAIT-(len(C)-1-(c1+2))
-        w=wgt(tfh,bars_to_fill is not None and bars_to_fill>=12,sm)
+        late=bool(bars_to_fill is not None and bars_to_fill>=12)
+        w=wgt(tfh,late,sm)
         out.append(dict(id=f"{sym}_{tfh}_{int(armed)}",sym=sym,tf=str(tfh),dir=str(d),
             status=("open" if fill else "pending"),entry=round(pA,8),stop=round(sl,8),
             target=round(tgt,8),p0=round(p0,8),armedAt=int(armed),
             fillAt=(int(fill) if fill else None),barsLeft=(max(0,left) if not fill else None),
-            weight=round(w,2),ratio=round(ab/imp,3),smt=sm))
+            weight=round(w,2),ratio=round(ab/imp,3),smt=sm,late=late))
     return out
 
 def main():
@@ -146,6 +157,10 @@ def main():
                     "last":round(kk[-1][4],8)}
         sigs+=got
         print(f"{sym}: {len(got)} إشارة")
+    breadth(sigs)                                   # الاتّساع يحتاج كل الإعدادات، فيُحسب هنا
+    for x in sigs:
+        x['weight']=round(wgt(int(x['tf']),x['late'],x['smt'],1 if x['breadth']>=BRCUT else 0),2)
+    print('اتّساع: وسيط',sorted(x['breadth'] for x in sigs)[len(sigs)//2] if sigs else 0,'· عتبة',BRCUT)
     now=dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     json.dump({"updated":now,"series":series},open("market.json","w"),separators=(",",":"))
     json.dump({"updated":now,"signals":sigs},open("signals.json","w"),ensure_ascii=False,indent=1)
