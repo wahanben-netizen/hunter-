@@ -78,6 +78,61 @@ def setups(sym,k,tfh):
 
 def cet_day(ts): return dt.datetime.utcfromtimestamp(ts-(-3600)).strftime("%Y-%m-%d")
 
+def smt_setups(sym,k,tfh):
+    """إعدادات ماسح SMT بدورة حياة كاملة — بنية مستقلّة عن MACD 4C."""
+    if len(k)<360 or sym=="BTC": return []
+    T,O,H,L,C=(list(x) for x in zip(*k))
+    hs=S.hist_of(C); bl=S.blocks(hs)
+    m=S.BTCREF.get(tfh)
+    if not m: return []
+    out=[]
+    for n in range(2,len(bl)):
+        c0,c1,dc=bl[n]; b0,b1,db=bl[n-2]; i0,i1,di=bl[n-1]
+        if dc*db<=0 or di*dc>=0 or c0<250 or c1+2>=len(C): continue
+        if T[c1+2]<START: continue
+        up=dc<0; d=1 if up else -1
+        iC=min(range(c0,c1+1),key=lambda q:L[q]) if up else max(range(c0,c1+1),key=lambda q:H[q])
+        iB=min(range(b0,b1+1),key=lambda q:L[q]) if up else max(range(b0,b1+1),key=lambda q:H[q])
+        pC=L[iC] if up else H[iC]; pP=L[iB] if up else H[iB]
+        pA=max(H[i0:i1+1]) if up else min(L[i0:i1+1])
+        if not ((pC<pP) if up else (pC>pP)): continue
+        a=m.get(int(T[iC])); b=m.get(int(T[iB]))
+        if not a or not b: continue
+        if ((a[1]<b[1]) if up else (a[0]>b[0])): continue
+        if (pA-pC)*d<=0: continue
+        risk0=abs(pA-pC)
+        if risk0/pA<S.SMTMINS or risk0/pA>S.SMTMAXS: continue
+        tgt=pA+d*S.SMTTGT*risk0
+        j=None
+        for q in range(c1+2,min(c1+2+S.WAIT,len(C))):
+            if (H[q]>=pA) if up else (L[q]<=pA): j=q; break
+            if (L[q]<pC) if up else (H[q]>pC): break
+        late=bool(j is not None and j-c1-2>=12)
+        rec=dict(id=f"S{sym}_{tfh}_{int(T[c1+2])}",sym=sym,tf=tfh,dir=d,kind="smt",
+                 weight=round(S.wgt(tfh,late,1,1),2),
+                 entry=pA,stop=pC,target=tgt,p0=pP,armed=int(T[c1+2]),
+                 fill=None,exit=None,why=None,R=None,path=[],smt=1,late=late,div=0,weak=0)
+        if j is None: out.append(rec); continue
+        fill=pA; risk=abs(fill-pC); rec["fill"]=int(T[j])
+        if risk<=0: continue
+        sl=pC; peak=fill; got=None; mm=j
+        for mm in range(j,min(j+200,len(C))):
+            rec["path"].append([int(T[mm]),round(((L[mm] if up else H[mm])-fill)*d/risk,4)])
+            if (L[mm]<=sl) if up else (H[mm]>=sl):
+                got=sl; rec["why"]=("تعادل" if abs(sl-fill)<1e-12 else "وقف"); break
+            if (H[mm]>=tgt) if up else (L[mm]<=tgt): got=tgt; rec["why"]="هدف"; break
+            if j<mm<=j+FAILB and ((C[mm]<pA) if up else (C[mm]>pA)): got=C[mm]; rec["why"]="فشل5"; break
+            pf=H[mm] if up else L[mm]
+            if (pf>peak) if up else (pf<peak): peak=pf
+            if (peak-fill)*d>=BE_R*risk and ((fill>sl) if up else (fill<sl)): sl=fill
+            r2=abs(peak-pC); bk=(peak-L[mm]) if up else (H[mm]-peak)
+            if r2>0 and bk>=CUT*r2 and mm>j: got=C[mm]; rec["why"]="قطع"; break
+        if got is not None:
+            cost=(6.5/1e4)*fill+(30.0/360/100)*fill*((mm-j)*tfh/24)
+            rec["R"]=round(((got-fill)*d-cost)/risk,4); rec["exit"]=int(T[mm])
+        out.append(rec)
+    return out
+
 def main():
     all_tr=[]; last_price={}
     S.build_ref()
@@ -88,7 +143,7 @@ def main():
         for tfh in S.TFS:
             kk=S.agg(k,tfh*3600)
             if kk and kk[-1][0]+tfh*3600>time.time(): kk=kk[:-1]
-            all_tr+=setups(sym,kk,tfh)
+            all_tr+=setups(sym,kk,tfh)+smt_setups(sym,kk,tfh)
     all_tr.sort(key=lambda x:x["armed"])
     S.breadth(all_tr,"armed")                       # الاتّساع يحتاج كل الإعدادات
     for t in all_tr:

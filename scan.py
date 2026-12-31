@@ -146,11 +146,55 @@ def scan_tf(sym,k,tfh):
         left=WAIT-(len(C)-1-(c1+2))
         late=bool(bars_to_fill is not None and bars_to_fill>=12)
         w=wgt(tfh,late,sm,1,dv,wk)
-        out.append(dict(id=f"{sym}_{tfh}_{int(armed)}",sym=sym,tf=str(tfh),dir=str(d),
+        out.append(dict(id=f"{sym}_{tfh}_{int(armed)}",sym=sym,tf=str(tfh),dir=str(d),kind="4c",
             status=("open" if fill else "pending"),entry=round(pA,8),stop=round(sl,8),
             target=round(tgt,8),p0=round(p0,8),armedAt=int(armed),
             fillAt=(int(fill) if fill else None),barsLeft=(max(0,left) if not fill else None),
             weight=round(w,2),ratio=round(ab/imp,3),smt=sm,late=late,div=dv,weak=wk,hrel=hrel))
+    return out
+
+SMTTGT=3.0                       # هدف ماسح SMT بمضاعفات المخاطرة
+SMTMINS,SMTMAXS=0.03,0.50        # حدود نسبة الوقف
+
+def smt_tf(sym,k,tfh):
+    """ماسح SMT: العملة تخطف سيولتها وبيتكوين لا يخطفها → دخول على كسر القمّة بين القاعين.
+       بنية مستقلّة عن MACD 4C: بلا نافذة نسبة ولا مرشّحات الإغلاق والسعة."""
+    if len(k)<360 or sym=="BTC": return []
+    T,O,H,L,C=(list(x) for x in zip(*k))
+    hs=hist_of(C); bl=blocks(hs)
+    m=BTCREF.get(tfh)
+    if not m: return []
+    out=[]
+    for n in range(2,len(bl)-1):
+        c0,c1,dc=bl[n]; b0,b1,db=bl[n-2]; i0,i1,di=bl[n-1]
+        if dc*db<=0 or di*dc>=0 or c0<250: continue
+        if len(C)-1-c1>42 or c1+2>=len(C): continue
+        up = dc<0; d = 1 if up else -1
+        iC=min(range(c0,c1+1),key=lambda q:L[q]) if up else max(range(c0,c1+1),key=lambda q:H[q])
+        iB=min(range(b0,b1+1),key=lambda q:L[q]) if up else max(range(b0,b1+1),key=lambda q:H[q])
+        pC=L[iC] if up else H[iC]; pP=L[iB] if up else H[iB]
+        pA=max(H[i0:i1+1]) if up else min(L[i0:i1+1])
+        me=(pC<pP) if up else (pC>pP)
+        if not me: continue                       # العملة لم تخطف
+        a=m.get(int(T[iC])); b=m.get(int(T[iB]))
+        if not a or not b: continue
+        rf=(a[1]<b[1]) if up else (a[0]>b[0])
+        if rf: continue                           # بيتكوين خطف هو ثاني → لا تباعد
+        if (pA-pC)*d<=0: continue
+        risk=abs(pA-pC)
+        if risk/pA<SMTMINS or risk/pA>SMTMAXS: continue
+        tgt=pA+d*SMTTGT*risk
+        armed=T[c1+2]; fill=None; btf=None
+        for j in range(c1+2,min(c1+2+WAIT,len(C))):
+            if (H[j]>=pA) if up else (L[j]<=pA): fill=T[j]; btf=j-c1-2; break
+            if (L[j]<pC) if up else (H[j]>pC): break
+        left=WAIT-(len(C)-1-(c1+2))
+        late=bool(btf is not None and btf>=12)
+        out.append(dict(id=f"S{sym}_{tfh}_{int(armed)}",sym=sym,tf=str(tfh),dir=str(d),kind="smt",
+            status=("open" if fill else "pending"),entry=round(pA,8),stop=round(pC,8),
+            target=round(tgt,8),p0=round(pP,8),armedAt=int(armed),
+            fillAt=(int(fill) if fill else None),barsLeft=(max(0,left) if not fill else None),
+            weight=round(wgt(tfh,late,1,1),2),ratio=round(risk/pA,3),smt=1,late=late,div=0,weak=0,hrel=1.0))
     return out
 
 def main():
@@ -163,7 +207,7 @@ def main():
         for tfh in TFS:
             kk=agg(k,tfh*3600)
             if kk and kk[-1][0]+tfh*3600>time.time(): kk=kk[:-1]   # الشمعة الجارية غير مكتملة
-            s=scan_tf(sym,kk,tfh)
+            s=scan_tf(sym,kk,tfh)+smt_tf(sym,kk,tfh)
             if s:
                 got+=s
                 series[f"{sym}_{tfh}"]={"key":f"{sym}_{tfh}","sym":sym,"tf":tfh,
