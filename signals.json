@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30 23:42 UTC",
+ "updated": "2026-12-31 06:36 UTC",
  "signals": [
   {
    "id": "AAVE_6_1798351200",
@@ -13,7 +13,7 @@
    "p0": 99.91,
    "armedAt": 1798351200,
    "fillAt": null,
-   "barsLeft": 27,
+   "barsLeft": 25,
    "weight": 0.8,
    "ratio": 0.973
   },
@@ -141,7 +141,7 @@
    "p0": 30.73,
    "armedAt": 1797926400,
    "fillAt": null,
-   "barsLeft": 16,
+   "barsLeft": 15,
    "weight": 1.2,
    "ratio": 0.8
   },
@@ -157,7 +157,7 @@
    "p0": 0.05104,
    "armedAt": 1797876000,
    "fillAt": null,
-   "barsLeft": 5,
+   "barsLeft": 3,
    "weight": 0.8,
    "ratio": 1.009
   },
@@ -221,7 +221,7 @@
    "p0": 5.24,
    "armedAt": 1797926400,
    "fillAt": null,
-   "barsLeft": 16,
+   "barsLeft": 15,
    "weight": 1.2,
    "ratio": 0.885
   },
@@ -285,7 +285,7 @@
    "p0": 40.047,
    "armedAt": 1798099200,
    "fillAt": null,
-   "barsLeft": 2,
+   "barsLeft": 0,
    "weight": 0.5,
    "ratio": 0.791
   },
@@ -333,7 +333,7 @@
    "p0": 2.4623,
    "armedAt": 1798387200,
    "fillAt": null,
-   "barsLeft": 22,
+   "barsLeft": 20,
    "weight": 0.5,
    "ratio": 0.627
   },
@@ -349,7 +349,7 @@
    "p0": 2.4623,
    "armedAt": 1798437600,
    "fillAt": null,
-   "barsLeft": 31,
+   "barsLeft": 29,
    "weight": 0.8,
    "ratio": 0.627
   },
@@ -365,7 +365,7 @@
    "p0": 2.4623,
    "armedAt": 1798444800,
    "fillAt": null,
-   "barsLeft": 34,
+   "barsLeft": 33,
    "weight": 1.2,
    "ratio": 0.627
   },
@@ -381,7 +381,7 @@
    "p0": 0.0305951,
    "armedAt": 1798315200,
    "fillAt": null,
-   "barsLeft": 17,
+   "barsLeft": 15,
    "weight": 0.5,
    "ratio": 0.791
   },
@@ -397,7 +397,7 @@
    "p0": 0.0305951,
    "armedAt": 1798351200,
    "fillAt": null,
-   "barsLeft": 27,
+   "barsLeft": 25,
    "weight": 0.8,
    "ratio": 0.791
   },
@@ -413,7 +413,7 @@
    "p0": 0.0305951,
    "armedAt": 1798387200,
    "fillAt": null,
-   "barsLeft": 32,
+   "barsLeft": 31,
    "weight": 1.2,
    "ratio": 0.791
   },
@@ -429,7 +429,7 @@
    "p0": 4.6141,
    "armedAt": 1798257600,
    "fillAt": null,
-   "barsLeft": 13,
+   "barsLeft": 11,
    "weight": 0.5,
    "ratio": 1.0
   },
@@ -445,7 +445,7 @@
    "p0": 4.6141,
    "armedAt": 1798264800,
    "fillAt": null,
-   "barsLeft": 23,
+   "barsLeft": 21,
    "weight": 0.8,
    "ratio": 1.0
   },
@@ -461,7 +461,7 @@
    "p0": 5.3101,
    "armedAt": 1797926400,
    "fillAt": null,
-   "barsLeft": 16,
+   "barsLeft": 15,
    "weight": 1.2,
    "ratio": 0.632
   },
@@ -477,9 +477,25 @@
    "p0": 4.6141,
    "armedAt": 1798272000,
    "fillAt": null,
-   "barsLeft": 28,
+   "barsLeft": 27,
    "weight": 1.2,
    "ratio": 1.0
+  },
+  {
+   "id": "UNI_8_1798646400",
+   "sym": "UNI",
+   "tf": "8",
+   "dir": "1",
+   "status": "open",
+   "entry": 4.85,
+   "stop": 4.4832,
+   "target": 5.4492,
+   "p0": 4.367,
+   "armedAt": 1798646400,
+   "fillAt": 1798646400,
+   "barsLeft": null,
+   "weight": 1.2,
+   "ratio": 0.759
   },
   {
    "id": "XLM_8_1798387200",
@@ -509,7 +525,7 @@
    "p0": 0.8341,
    "armedAt": 1797854400,
    "fillAt": null,
-   "barsLeft": 4,
+   "barsLeft": 2,
    "weight": 0.8,
    "ratio": 0.734
   }

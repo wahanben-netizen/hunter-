@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30 23:43 UTC",
+ "updated": "2026-12-31 06:37 UTC",
  "start": "2026-12-30",
  "account": 10000.0,
  "phase": 1,
@@ -7,25 +7,31 @@
  "target": 11000.0,
  "floor": 9000.0,
  "day_cap": 500.0,
- "balance": 10000.0,
- "min_equity": 9958.73,
- "max_dd": 41.27,
- "max_dd_pct": 0.41,
+ "balance": 10062.13,
+ "min_equity": 9929.92,
+ "max_dd": 70.08,
+ "max_dd_pct": 0.7,
  "verdict": "يخدم",
  "hit_target": null,
  "breach_floor": null,
  "breach_day": null,
- "n_total": 2,
- "n_closed": 0,
- "n_open": 2,
+ "n_total": 3,
+ "n_closed": 2,
+ "n_open": 1,
  "n_pending": 0,
- "win_rate": null,
+ "win_rate": 50.0,
  "days": {
   "2026-12-30": {
    "open": 10000.0,
-   "min": 9958.726,
-   "max": 10018.1425,
-   "close": 10000.0
+   "min": 9929.9245,
+   "max": 10014.001,
+   "close": 9998.18
+  },
+  "2026-12-31": {
+   "open": 9998.18,
+   "min": 10043.542000000001,
+   "max": 10043.542000000001,
+   "close": 10062.13
   }
  },
  "trades": [
@@ -41,9 +47,9 @@
    "p0": 0.09471,
    "armed": 1798588800,
    "fill": 1798588800,
-   "exit": null,
-   "why": null,
-   "R": null
+   "exit": 1798646400,
+   "why": "تعادل",
+   "R": -0.0101
   },
   {
    "id": "DASH_4_1798588800",
@@ -57,6 +63,22 @@
    "p0": 27.14,
    "armed": 1798588800,
    "fill": 1798603200,
+   "exit": 1798675200,
+   "why": "هدف",
+   "R": 0.8526
+  },
+  {
+   "id": "UNI_8_1798646400",
+   "sym": "UNI",
+   "tf": 8,
+   "dir": 1,
+   "weight": 1.2,
+   "entry": 4.85,
+   "stop": 4.4832,
+   "target": 5.449199999999999,
+   "p0": 4.367,
+   "armed": 1798646400,
+   "fill": 1798646400,
    "exit": null,
    "why": null,
    "R": null
