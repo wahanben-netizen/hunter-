@@ -33,6 +33,7 @@ def setups(sym,k,tfh):
         _rb=range(c0,c1+1)
         iB=min(_rb,key=lambda q:L[q]) if up else max(_rb,key=lambda q:H[q])
         sm=S.smt_of(sym,T,H,L,iB,up,tfh)
+        dv,wk,hrel=S.div_of(hs,c0,c1,b0,b1,i0,i1,pB,p0,up)
         ab=abs(pA-pB)
         if not (S.RMIN<ab/imp<=S.RMAX) or ab/pA<S.MINSTOP: continue
         if (L[c1+1]<=pB) if up else (H[c1+1]>=pB): continue
@@ -49,10 +50,10 @@ def setups(sym,k,tfh):
             if (H[q]>=pA) if up else (L[q]<=pA): j=q; break
             if (C[q]<p0) if up else (C[q]>p0): break
         late=bool(j is not None and j-c1-2>=12)
-        w=S.wgt(tfh,late,sm)
+        w=S.wgt(tfh,late,sm,1,dv,wk)
         rec=dict(id=f"{sym}_{tfh}_{int(T[c1+2])}",sym=sym,tf=tfh,dir=d,weight=round(w,2),
                  entry=pA,stop=sl0,target=tgt,p0=p0,armed=int(T[c1+2]),
-                 fill=None,exit=None,why=None,R=None,path=[],smt=sm,late=late)
+                 fill=None,exit=None,why=None,R=None,path=[],smt=sm,late=late,div=dv,weak=wk)
         if j is None: out.append(rec); continue
         fill=pA; risk=abs(fill-sl0); rec["fill"]=int(T[j])
         if risk<=0: continue
@@ -91,7 +92,7 @@ def main():
     all_tr.sort(key=lambda x:x["armed"])
     S.breadth(all_tr,"armed")                       # الاتّساع يحتاج كل الإعدادات
     for t in all_tr:
-        t["weight"]=round(S.wgt(t["tf"],t["late"],t["smt"],1 if t["breadth"]>=S.BRCUT else 0),2)
+        t["weight"]=round(S.wgt(t["tf"],t["late"],t["smt"],1 if t["breadth"]>=S.BRCUT else 0,t["div"],t["weak"]),2)
     # ---- منحنى الرصيد ساعة بساعة ----
     pts={}
     for t in all_tr:
