@@ -134,7 +134,7 @@ def smt_setups(sym,k,tfh):
         out.append(rec)
     return out
 
-def crt_setups(sym,k):
+def crt_setups(sym,k,cls="crypto"):
     """CRT شراء على 4 ساعات بتأكيد الساعة — نفس منطق scan.crt_tf مع محاكاة الخروج.
        يعمل على الشمعات الساعية مباشرةً ويجمّع 4س داخلياً."""
     import bisect as _bi
@@ -161,7 +161,8 @@ def crt_setups(sym,k):
         lo=min(hL[a:kk+1]); leg=lvl-lo
         if leg<=0: continue
         tgt=lo+S.CRTTGT*leg; ent=(bH[j]+bL[j])/2.0; sl0=lo; risk=ent-sl0   # الدخول: منتصف شمعة السويب
-        if risk<=0 or risk/ent<S.CRTMINS or risk/ent>S.CRTMAXS or tgt<=ent: continue
+        mns,mxs,fee,fund=S.CLS[cls]
+        if risk<=0 or risk/ent<mns or risk/ent>mxs or tgt<=ent: continue
         if (tgt-ent)/risk>=S.CRTRRMAX: continue      # الهدف البعيد نادراً ما يُصاب
         if hT[kk]<START: continue
         rec=dict(id=f"C{sym}_{S.CRTHTF}_{int(hT[kk])}",sym=sym,tf=S.CRTHTF,dir=1,kind="crt",
@@ -184,7 +185,7 @@ def crt_setups(sym,k):
             r2=abs(peak-lo); bk=peak-hL[m]
             if r2>0 and bk>=CUT*r2 and m>e: got=hC[m]; rec["why"]="قطع"; break
         if got is not None:
-            cost=(6.5/1e4)*fill+(30.0/360/100)*fill*((m-e)/24)
+            cost=(fee/1e4)*fill+(fund/360/100)*fill*((m-e)/24)
             rec["R"]=round(((got-fill)-cost)/risk,4); rec["exit"]=int(hT[m])
         out.append(rec)
     return out
@@ -201,6 +202,10 @@ def main():
             if kk and kk[-1][0]+tfh*3600>time.time(): kk=kk[:-1]
             all_tr+=setups(sym,kk,tfh)+smt_setups(sym,kk,tfh)
         all_tr+=crt_setups(sym,k)                   # CRT يحتاج الساعية، فيُمسح مرّة لكل عملة
+    for nm,(tick,cls) in S.NONCRYPTO.items():       # الفوركس والمعادن والمؤشّرات والطاقة
+        kk=S.yahoo(tick)
+        if len(kk)>=1500:
+            last_price[nm]=kk[-1][4]; all_tr+=crt_setups(nm,kk,cls)
     all_tr.sort(key=lambda x:x["armed"])
     cut=S.breadth(all_tr,"armed")                   # الاتّساع يُعَدّ على 4C وحده، وعتبته وسيطه
     for t in all_tr:

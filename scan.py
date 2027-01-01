@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """HUNTER — مسح MACD 4C. يخدم على GitHub Actions كل ساعة ويكتب market.json و signals.json."""
-import json,os,time,bisect,urllib.request,statistics as st,datetime as dt
+import json,os,time,bisect,urllib.request,urllib.parse,statistics as st,datetime as dt
 
 COINS=["AAVE","ADA","ALGO","AVAX","BCH","BTC","DASH","DOGE","DOT","ETC","ETH","GALA","GRT","ICP","LINK","LTC","MANA","NEAR","SAND","SOL","UNI","XLM","XRP","XTZ"]
 TFS=[4,6,8,12]
@@ -212,7 +212,45 @@ CRTRRMAX=1.0                     # تُرفَض الصفقة إذا كانت ن�
 CRTMINS,CRTMAXS=0.01,0.40        # حدود نسبة الوقف — معايرة على تقلّب الكريبتو
 CRTMAXW=48                       # أقصى انتظار للارتداد بالساعات
 
-def crt_tf(sym,k):
+# ——— أدوات غير الكريبتو من FTMO، تُجلب من Yahoo ———
+# (الرمز عند FTMO): (رمز Yahoo, الفئة)
+NONCRYPTO={
+ "EURUSD":("EURUSD=X","fx"), "GBPUSD":("GBPUSD=X","fx"), "USDJPY":("USDJPY=X","fx"),
+ "USDCHF":("USDCHF=X","fx"), "USDCAD":("USDCAD=X","fx"), "AUDUSD":("AUDUSD=X","fx"),
+ "XAUUSD":("GC=F","metals"), "XAGUSD":("SI=F","metals"),
+ "XPTUSD":("PL=F","metals"), "XCUUSD":("HG=F","metals"),
+ "US500":("^GSPC","indices"), "US100":("^NDX","indices"), "US30":("^DJI","indices"),
+ "US2000":("^RUT","indices"), "GER40":("^GDAXI","indices"),
+ "UK100":("^FTSE","indices"), "JP225":("^N225","indices"),
+ "USOIL":("CL=F","energy"), "UKOIL":("BZ=F","energy"), "NATGAS":("NG=F","energy"),
+}
+# حدود نسبة الوقف معايَرة بالتقلّب: نفس نسبة الكريبتو (0.534× و21.4× للمدى الوسيط لشمعة 4س)
+# لأنّ فلتراً معايراً على تقلّب سوق يصير تحيّزاً صامتاً في سوق آخر — مدى الفوركس تُسع مدى الكريبتو
+CLS={"crypto":(0.0100,0.400,6.5,30.0), "fx":(0.00111,0.0446,0.6,3.0),
+     "metals":(0.00495,0.198,0.8,6.0), "indices":(0.00250,0.100,0.8,6.0),
+     "energy":(0.00688,0.276,1.2,8.0)}   # (أدنى وقف، أقصى وقف، عمولة بنقاط، تمويل %/سنة)
+
+def yahoo(tick):
+    """شمعات ساعية من Yahoo — 730 يوماً في طلب واحد، بلا مفتاح."""
+    if tick in _KC: return _KC[tick]
+    try:
+        r=urllib.request.Request(
+            f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(tick)}?interval=1h&range=730d",
+            headers={"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                                  "(KHTML, like Gecko) Chrome/120.0 Safari/537.36","Accept":"application/json"})
+        with urllib.request.urlopen(r,timeout=40) as f: d=json.loads(f.read().decode())
+        res=d["chart"]["result"][0]; ts=res["timestamp"]; q=res["indicators"]["quote"][0]
+        out=[]
+        for i,t in enumerate(ts):
+            o,h,l,c=q["open"][i],q["high"][i],q["low"][i],q["close"][i]
+            if None in (o,h,l,c): continue               # Yahoo يرجع فجوات فارغة
+            out.append([int(t)//3600*3600,float(o),float(h),float(l),float(c)])
+        out.sort(key=lambda x:x[0])
+        _KC[tick]=out; return out
+    except Exception as e:
+        print("فشل جلب",tick,e); _KC[tick]=[]; return []
+
+def crt_tf(sym,k,cls="crypto"):
     """CRT شراء فقط · شمعة 4س بيعية تغلق بيعية ولها ذيل سفلي → نرسم خطاً عند إغلاقها
        → الشمعة التالية تخطف الذيل ثم تغلق ساعةٌ فوق مستوى الإغلاق → دخول على ارتداد 0.5
        الصفر عند قاع السويب · الهدف 1.618 · جهة البيع تسقط في التحقّق فلا تُمسح."""
@@ -241,7 +279,8 @@ def crt_tf(sym,k):
         if leg<=0: continue
         tgt=lo+CRTTGT*leg; ent=(bH[j]+bL[j])/2.0; sl=lo              # الدخول: منتصف شمعة السويب
         risk=ent-sl
-        if risk<=0 or risk/ent<CRTMINS or risk/ent>CRTMAXS or tgt<=ent: continue
+        mns,mxs=CLS[cls][0],CLS[cls][1]
+        if risk<=0 or risk/ent<mns or risk/ent>mxs or tgt<=ent: continue
         if (tgt-ent)/risk>=CRTRRMAX: continue        # الهدف البعيد نادراً ما يُصاب فتتحلّل الصفقة
         fill=None
         for q in range(kk+1,min(kk+1+CRTMAXW,len(hC))):
@@ -282,6 +321,19 @@ def main():
                     "last":round(kk[-1][4],8)}
         sigs+=got
         print(f"{sym}: {len(got)} إشارة")
+    for nm,(tick,cls) in NONCRYPTO.items():               # الفوركس والمعادن والمؤشّرات والطاقة
+        kk=yahoo(tick)
+        if len(kk)<1500: print("تخطّي",nm,len(kk)); continue
+        c=crt_tf(nm,kk,cls)
+        if c:
+            sigs+=c
+            bb=agg(kk,CRTHTF*3600)
+            if bb and bb[-1][0]+CRTHTF*3600>time.time(): bb=bb[:-1]
+            if bb: series[f"{nm}_{CRTHTF}"]={"key":f"{nm}_{CRTHTF}","sym":nm,"tf":CRTHTF,
+                "candles":[[int(x[0]),round(x[1],8),round(x[2],8),round(x[3],8),round(x[4],8)] for x in bb[-60:]],
+                "last":round(bb[-1][4],8)}
+        print(f"{nm}: {len(c)} إشارة")
+        time.sleep(0.3)
     cut=breadth(sigs)                               # الاتّساع يحتاج كل الإعدادات، فيُحسب هنا
     for x in sigs:
         if x.get('kind')=="crt": continue           # وزن CRT ثابت كما تحقّقنا منه — لا تُطبَّق عليه عوامل 4C
