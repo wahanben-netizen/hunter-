@@ -1,46 +1,46 @@
 {
- "updated": "2027-01-01 14:10 UTC",
+ "updated": "2027-01-01 16:01 UTC",
  "start": "2026-12-30",
  "account": 10000.0,
  "phase": 1,
- "risk_pct": 1.25,
+ "risk_pct": 1.0,
  "target": 11000.0,
  "floor": 9000.0,
  "day_cap": 500.0,
- "balance": 9856.01,
- "min_equity": 9868.36,
- "max_dd": 131.64,
- "max_dd_pct": 1.32,
+ "balance": 9913.67,
+ "min_equity": 9923.44,
+ "max_dd": 76.56,
+ "max_dd_pct": 0.77,
  "verdict": "يخدم",
  "hit_target": null,
  "breach_floor": null,
  "breach_day": null,
- "n_total": 41,
- "n_closed": 7,
+ "n_total": 46,
+ "n_closed": 8,
  "n_open": 3,
- "n_pending": 31,
+ "n_pending": 35,
  "exposure_cap_pct": 10.0,
  "n_capped": 0,
- "open_exposure_pct": 2.81,
- "win_rate": 14.3,
+ "open_exposure_pct": 2.25,
+ "win_rate": 25.0,
  "days": {
   "2026-12-30": {
    "open": 10000.0,
-   "min": 9975.427375,
-   "max": 10026.52975,
-   "close": 10000.0
+   "min": 9980.3419,
+   "max": 10045.625,
+   "close": 10028.86
   },
   "2026-12-31": {
-   "open": 10000.0,
-   "min": 9868.359,
-   "max": 10102.4045,
-   "close": 9856.01
+   "open": 10028.86,
+   "min": 9923.552199999998,
+   "max": 10110.7886,
+   "close": 9913.67
   },
   "2027-01-01": {
-   "open": 9856.01,
-   "min": 9870.249625,
-   "max": 9952.59025,
-   "close": 9856.01
+   "open": 9913.67,
+   "min": 9923.444699999998,
+   "max": 9990.937199999998,
+   "close": 9913.67
   }
  },
  "trades": [
@@ -388,6 +388,29 @@
    "capped": false
   },
   {
+   "id": "CALGO_4_1798639200",
+   "sym": "ALGO",
+   "tf": 4,
+   "dir": 1,
+   "kind": "crt",
+   "weight": 0.5,
+   "entry": 0.117485,
+   "stop": 0.11597,
+   "target": 0.12087253999999999,
+   "p0": 0.119,
+   "armed": 1798639200,
+   "fill": 1798642800,
+   "exit": 1798646400,
+   "why": "قطع",
+   "R": 0.5773,
+   "smt": 1,
+   "late": false,
+   "div": 0,
+   "weak": 0,
+   "breadth": 15,
+   "capped": false
+  },
+  {
    "id": "SDOGE_4_1798646400",
    "sym": "DOGE",
    "tf": 4,
@@ -407,7 +430,7 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 15,
+   "breadth": 16,
    "capped": false
   },
   {
@@ -429,7 +452,7 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 15,
+   "breadth": 16,
    "capped": false
   },
   {
@@ -452,7 +475,7 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 17,
+   "breadth": 18,
    "capped": false
   },
   {
@@ -475,7 +498,7 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 17,
+   "breadth": 18,
    "capped": false
   },
   {
@@ -498,7 +521,7 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 17,
+   "breadth": 18,
    "capped": false
   },
   {
@@ -521,7 +544,7 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 17,
+   "breadth": 18,
    "capped": false
   },
   {
@@ -544,7 +567,7 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 17,
+   "breadth": 18,
    "capped": false
   },
   {
@@ -567,7 +590,7 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 17,
+   "breadth": 18,
    "capped": false
   },
   {
@@ -590,7 +613,7 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 17,
+   "breadth": 18,
    "capped": false
   },
   {
@@ -613,7 +636,7 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 17,
+   "breadth": 18,
    "capped": false
   },
   {
@@ -636,7 +659,7 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 17,
+   "breadth": 18,
    "capped": false
   },
   {
@@ -659,7 +682,7 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 17,
+   "breadth": 18,
    "capped": false
   },
   {
@@ -682,7 +705,7 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 27,
+   "breadth": 28,
    "capped": false
   },
   {
@@ -705,7 +728,7 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 28,
+   "breadth": 29,
    "capped": false
   },
   {
@@ -728,7 +751,7 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 28,
+   "breadth": 29,
    "capped": false
   },
   {
@@ -751,7 +774,7 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 28,
+   "breadth": 29,
    "capped": false
   },
   {
@@ -774,7 +797,7 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 28,
+   "breadth": 29,
    "capped": false
   },
   {
@@ -797,7 +820,7 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 28,
+   "breadth": 29,
    "capped": false
   },
   {
@@ -820,7 +843,7 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 28,
+   "breadth": 29,
    "capped": false
   },
   {
@@ -843,7 +866,7 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 34,
+   "breadth": 35,
    "capped": false
   },
   {
@@ -866,7 +889,30 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 34,
+   "breadth": 35,
+   "capped": false
+  },
+  {
+   "id": "CALGO_4_1798740000",
+   "sym": "ALGO",
+   "tf": 4,
+   "dir": 1,
+   "kind": "crt",
+   "weight": 0.5,
+   "entry": 0.109535,
+   "stop": 0.10839,
+   "target": 0.11209522,
+   "p0": 0.11068,
+   "armed": 1798740000,
+   "fill": null,
+   "exit": null,
+   "why": null,
+   "R": null,
+   "smt": 1,
+   "late": false,
+   "div": 0,
+   "weak": 0,
+   "breadth": 37,
    "capped": false
   },
   {
@@ -888,7 +934,7 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 36,
+   "breadth": 38,
    "capped": false
   },
   {
@@ -910,7 +956,7 @@
    "late": false,
    "div": 1,
    "weak": 0,
-   "breadth": 36,
+   "breadth": 38,
    "capped": false
   },
   {
@@ -932,7 +978,7 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 38,
+   "breadth": 40,
    "capped": false
   },
   {
@@ -954,7 +1000,7 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 38,
+   "breadth": 40,
    "capped": false
   },
   {
@@ -976,7 +1022,75 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 40,
+   "breadth": 42,
+   "capped": false
+  },
+  {
+   "id": "AAVE_8_1798790400",
+   "sym": "AAVE",
+   "tf": 8,
+   "dir": -1,
+   "weight": 0.6,
+   "entry": 89.24,
+   "stop": 100.13,
+   "target": 80.08999999999997,
+   "p0": 99.26,
+   "armed": 1798790400,
+   "fill": null,
+   "exit": null,
+   "why": null,
+   "R": null,
+   "smt": 0,
+   "late": false,
+   "div": 0,
+   "weak": 0,
+   "breadth": 43,
+   "capped": false
+  },
+  {
+   "id": "SXLM_4_1798804800",
+   "sym": "XLM",
+   "tf": 4,
+   "dir": 1,
+   "kind": "smt",
+   "weight": 0.5,
+   "entry": 0.111953,
+   "stop": 0.1052,
+   "target": 0.132212,
+   "p0": 0.10577,
+   "armed": 1798804800,
+   "fill": null,
+   "exit": null,
+   "why": null,
+   "R": null,
+   "smt": 1,
+   "late": false,
+   "div": 0,
+   "weak": 0,
+   "breadth": 44,
+   "capped": false
+  },
+  {
+   "id": "SXRP_4_1798804800",
+   "sym": "XRP",
+   "tf": 4,
+   "dir": 1,
+   "kind": "smt",
+   "weight": 0.5,
+   "entry": 0.7767,
+   "stop": 0.7365,
+   "target": 0.8972999999999997,
+   "p0": 0.7388,
+   "armed": 1798804800,
+   "fill": null,
+   "exit": null,
+   "why": null,
+   "R": null,
+   "smt": 1,
+   "late": false,
+   "div": 0,
+   "weak": 0,
+   "breadth": 44,
    "capped": false
   }
  ]

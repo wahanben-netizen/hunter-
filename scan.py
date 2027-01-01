@@ -197,6 +197,53 @@ def smt_tf(sym,k,tfh):
             weight=round(wgt(tfh,late,1,1),2),ratio=round(risk/pA,3),smt=1,late=late,div=0,weak=0,hrel=1.0))
     return out
 
+CRTHTF=4                         # فريم إعداد CRT بالساعات
+CRTTGT,CRTRET=1.618,0.5          # الهدف بمضاعفات الساق، ونسبة الارتداد للدخول
+CRTMINS,CRTMAXS=0.01,0.40        # حدود نسبة الوقف — معايرة على تقلّب الكريبتو
+CRTMAXW=48                       # أقصى انتظار للارتداد بالساعات
+
+def crt_tf(sym,k):
+    """CRT شراء فقط · شمعة 4س بيعية تغلق بيعية ولها ذيل سفلي → نرسم خطاً عند إغلاقها
+       → الشمعة التالية تخطف الذيل ثم تغلق ساعةٌ فوق مستوى الإغلاق → دخول على ارتداد 0.5
+       الصفر عند قاع السويب · الهدف 1.618 · جهة البيع تسقط في التحقّق فلا تُمسح."""
+    if len(k)<1500: return []
+    hT=[int(x[0]) for x in k]; hH=[x[2] for x in k]; hL=[x[3] for x in k]; hC=[x[4] for x in k]
+    big=agg(k,CRTHTF*3600)
+    if big and big[-1][0]+CRTHTF*3600>time.time(): big=big[:-1]
+    if len(big)<60: return []
+    bT=[int(x[0]) for x in big]; bO=[x[1] for x in big]
+    bH=[x[2] for x in big]; bL=[x[3] for x in big]; bC=[x[4] for x in big]
+    out=[]
+    for i in range(1,len(big)-1):
+        if not (bC[i]<bO[i] and bL[i]<min(bO[i],bC[i])): continue   # بيعية بذيل سفلي
+        lvl=bC[i]; lowA=bL[i]
+        j=i+1
+        if not bL[j]<lowA: continue                                  # التالية تخطف الذيل
+        t0,t1=bT[j],bT[j]+CRTHTF*3600
+        a=bisect.bisect_left(hT,t0); b=bisect.bisect_left(hT,t1)
+        if b-a<3: continue
+        swept=False; kk=None
+        for q in range(a,b):                                         # أوّل ساعة تغلق فوق المستوى بعد السويب
+            if hL[q]<lowA: swept=True
+            if swept and hC[q]>lvl: kk=q; break
+        if kk is None: continue
+        lo=min(hL[a:kk+1]); leg=lvl-lo                               # الصفر عند قاع السويب
+        if leg<=0: continue
+        tgt=lo+CRTTGT*leg; ent=lo+CRTRET*leg; sl=lo
+        risk=ent-sl
+        if risk<=0 or risk/ent<CRTMINS or risk/ent>CRTMAXS or tgt<=ent: continue
+        fill=None
+        for q in range(kk+1,min(kk+1+CRTMAXW,len(hC))):
+            if hL[q]<=ent: fill=hT[q]; break
+            if hC[q]>=tgt: break                                     # فات الهدف قبل الارتداد
+        left=CRTMAXW-(len(hC)-1-kk)
+        out.append(dict(id=f"C{sym}_{CRTHTF}_{int(hT[kk])}",sym=sym,tf=str(CRTHTF),dir="1",kind="crt",
+            status=("open" if fill else "pending"),entry=round(ent,8),stop=round(sl,8),
+            target=round(tgt,8),p0=round(lvl,8),armedAt=int(hT[kk]),
+            fillAt=(int(fill) if fill else None),barsLeft=(max(0,left) if not fill else None),
+            weight=round(LAD[CRTHTF],2),ratio=round(risk/ent,3),smt=1,late=False,div=0,weak=0,hrel=1.0))
+    return out
+
 def main():
     series={}; sigs=[]
     build_ref()
@@ -213,10 +260,20 @@ def main():
                 series[f"{sym}_{tfh}"]={"key":f"{sym}_{tfh}","sym":sym,"tf":tfh,
                     "candles":[[int(x[0]),round(x[1],8),round(x[2],8),round(x[3],8),round(x[4],8)] for x in kk[-60:]],
                     "last":round(kk[-1][4],8)}
+        c=crt_tf(sym,k)                             # CRT يحتاج الساعية والمجمّعة معاً، فيُمسح مرّة لكل عملة
+        if c:
+            got+=c
+            if f"{sym}_{CRTHTF}" not in series:
+                kk=agg(k,CRTHTF*3600)
+                if kk and kk[-1][0]+CRTHTF*3600>time.time(): kk=kk[:-1]
+                if kk: series[f"{sym}_{CRTHTF}"]={"key":f"{sym}_{CRTHTF}","sym":sym,"tf":CRTHTF,
+                    "candles":[[int(x[0]),round(x[1],8),round(x[2],8),round(x[3],8),round(x[4],8)] for x in kk[-60:]],
+                    "last":round(kk[-1][4],8)}
         sigs+=got
         print(f"{sym}: {len(got)} إشارة")
     breadth(sigs)                                   # الاتّساع يحتاج كل الإعدادات، فيُحسب هنا
     for x in sigs:
+        if x.get('kind')=="crt": continue           # وزن CRT ثابت كما تحقّقنا منه — لا تُطبَّق عليه عوامل 4C
         x['weight']=round(wgt(int(x['tf']),x['late'],x['smt'],1 if x['breadth']>=BRCUT else 0,x['div'],x['weak']),2)
     print('اتّساع: وسيط',sorted(x['breadth'] for x in sigs)[len(sigs)//2] if sigs else 0,'· عتبة',BRCUT)
     now=dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")

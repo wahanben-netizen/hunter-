@@ -134,6 +134,60 @@ def smt_setups(sym,k,tfh):
         out.append(rec)
     return out
 
+def crt_setups(sym,k):
+    """CRT شراء على 4 ساعات بتأكيد الساعة — نفس منطق scan.crt_tf مع محاكاة الخروج.
+       يعمل على الشمعات الساعية مباشرةً ويجمّع 4س داخلياً."""
+    import bisect as _bi
+    if len(k)<1500: return []
+    hT=[int(x[0]) for x in k]; hH=[x[2] for x in k]; hL=[x[3] for x in k]; hC=[x[4] for x in k]
+    big=S.agg(k,S.CRTHTF*3600)
+    if big and big[-1][0]+S.CRTHTF*3600>time.time(): big=big[:-1]
+    if len(big)<60: return []
+    bT=[int(x[0]) for x in big]; bO=[x[1] for x in big]
+    bL=[x[3] for x in big]; bC=[x[4] for x in big]
+    out=[]
+    for i in range(1,len(big)-1):
+        if not (bC[i]<bO[i] and bL[i]<min(bO[i],bC[i])): continue
+        lvl=bC[i]; lowA=bL[i]; j=i+1
+        if not bL[j]<lowA: continue
+        t0,t1=bT[j],bT[j]+S.CRTHTF*3600
+        a=_bi.bisect_left(hT,t0); b=_bi.bisect_left(hT,t1)
+        if b-a<3: continue
+        swept=False; kk=None
+        for q in range(a,b):
+            if hL[q]<lowA: swept=True
+            if swept and hC[q]>lvl: kk=q; break
+        if kk is None: continue
+        lo=min(hL[a:kk+1]); leg=lvl-lo
+        if leg<=0: continue
+        tgt=lo+S.CRTTGT*leg; ent=lo+S.CRTRET*leg; sl0=lo; risk=ent-sl0
+        if risk<=0 or risk/ent<S.CRTMINS or risk/ent>S.CRTMAXS or tgt<=ent: continue
+        if hT[kk]<START: continue
+        rec=dict(id=f"C{sym}_{S.CRTHTF}_{int(hT[kk])}",sym=sym,tf=S.CRTHTF,dir=1,kind="crt",
+                 weight=round(S.LAD[S.CRTHTF],2),
+                 entry=ent,stop=sl0,target=tgt,p0=lvl,armed=int(hT[kk]),
+                 fill=None,exit=None,why=None,R=None,path=[],smt=1,late=False,div=0,weak=0)
+        e=None
+        for q in range(kk+1,min(kk+1+S.CRTMAXW,len(hC))):
+            if hL[q]<=ent: e=q; break
+            if hC[q]>=tgt: break
+        if e is None: out.append(rec); continue
+        rec["fill"]=int(hT[e])
+        fill=ent; sl=sl0; peak=fill; got=None; m=e
+        for m in range(e,min(e+24*20,len(hC))):
+            rec["path"].append([int(hT[m]),round((hL[m]-fill)/risk,4)])
+            if hL[m]<=sl: got=sl; rec["why"]=("تعادل" if abs(sl-fill)<1e-12 else "وقف"); break
+            if hH[m]>=tgt: got=tgt; rec["why"]="هدف"; break
+            if hH[m]>peak: peak=hH[m]
+            if (peak-fill)>=BE_R*risk and fill>sl: sl=fill
+            r2=abs(peak-lo); bk=peak-hL[m]
+            if r2>0 and bk>=CUT*r2 and m>e: got=hC[m]; rec["why"]="قطع"; break
+        if got is not None:
+            cost=(6.5/1e4)*fill+(30.0/360/100)*fill*((m-e)/24)
+            rec["R"]=round(((got-fill)-cost)/risk,4); rec["exit"]=int(hT[m])
+        out.append(rec)
+    return out
+
 def main():
     all_tr=[]; last_price={}
     S.build_ref()
@@ -145,9 +199,11 @@ def main():
             kk=S.agg(k,tfh*3600)
             if kk and kk[-1][0]+tfh*3600>time.time(): kk=kk[:-1]
             all_tr+=setups(sym,kk,tfh)+smt_setups(sym,kk,tfh)
+        all_tr+=crt_setups(sym,k)                   # CRT يحتاج الساعية، فيُمسح مرّة لكل عملة
     all_tr.sort(key=lambda x:x["armed"])
     S.breadth(all_tr,"armed")                       # الاتّساع يحتاج كل الإعدادات
     for t in all_tr:
+        if t.get("kind")=="crt": continue           # وزن CRT ثابت كما تحقّقنا منه
         t["weight"]=round(S.wgt(t["tf"],t["late"],t["smt"],1 if t["breadth"]>=S.BRCUT else 0,t["div"],t["weak"]),2)
     # ---- سقف التعرّض: تُتخطّى الصفقة إذا كان إجمالي المخاطر المفتوحة + مخاطرتها يتجاوز السقف ----
     # قرار سببي: يُتّخذ لحظة التعبئة بما هو معلوم عندها فقط. نفس منطق المحاكاة الخلفية.
