@@ -42,12 +42,17 @@ def div_of(hs,c0,c1,b0,b1,i0,i1,pB,p0,up):
     return (1 if (px and hg) else 0), (1 if rel<WEAKCUT else 0), round(rel,3)
 
 def breadth(sigs,key='armedAt'):
-    """يحسب اتّساع السوق لكل إعداد: كم إعداد سبقه في 72 ساعة عبر كل العملات."""
-    a=sorted(int(x[key]) for x in sigs)
+    """اتّساع السوق لكل إعداد 4C: كم إعداد 4C سبقه في 72 ساعة عبر كل العملات.
+       يُعَدّ على 4C وحده — كما عُوير في الاختبار الخلفي. إدخال SMT أو CRT في العدّ
+       يضخّمه فتموت المصفاة (قياس 1 جانفي: الوسيط 19 والعتبة 5 ⟹ 0% تحتها).
+       والعتبة هي وسيط العدّ نفسه، متحرّكة، لا رقم ثابت."""
+    base=[x for x in sigs if x.get('kind','4c')=='4c'] or sigs
+    a=sorted(int(x[key]) for x in base)
     for x in sigs:
         t=int(x[key])
         x['breadth']=bisect.bisect_left(a,t)-bisect.bisect_left(a,t-BRWIN)
-    return sigs
+    c=sorted(x['breadth'] for x in base)
+    return (c[len(c)//2] if c else BRCUT)
 NEED_H=3400                      # ساعة من التاريخ لكل عملة
 
 def get(u,tries=4):
@@ -271,11 +276,13 @@ def main():
                     "last":round(kk[-1][4],8)}
         sigs+=got
         print(f"{sym}: {len(got)} إشارة")
-    breadth(sigs)                                   # الاتّساع يحتاج كل الإعدادات، فيُحسب هنا
+    cut=breadth(sigs)                               # الاتّساع يحتاج كل الإعدادات، فيُحسب هنا
     for x in sigs:
         if x.get('kind')=="crt": continue           # وزن CRT ثابت كما تحقّقنا منه — لا تُطبَّق عليه عوامل 4C
-        x['weight']=round(wgt(int(x['tf']),x['late'],x['smt'],1 if x['breadth']>=BRCUT else 0,x['div'],x['weak']),2)
-    print('اتّساع: وسيط',sorted(x['breadth'] for x in sigs)[len(sigs)//2] if sigs else 0,'· عتبة',BRCUT)
+        x['weight']=round(wgt(int(x['tf']),x['late'],x['smt'],1 if x['breadth']>=cut else 0,x['div'],x['weak']),2)
+    nlo=sum(1 for x in sigs if x.get('kind','4c')=='4c' and x['breadth']<cut)
+    n4=sum(1 for x in sigs if x.get('kind','4c')=='4c')
+    print(f"اتّساع: عتبة متحرّكة {cut} · {nlo}/{n4} من إعدادات 4C في سوق ضيّق ({100*nlo/max(n4,1):.0f}%)")
     now=dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     json.dump({"updated":now,"series":series},open("market.json","w"),separators=(",",":"))
     json.dump({"updated":now,"signals":sigs},open("signals.json","w"),ensure_ascii=False,indent=1)

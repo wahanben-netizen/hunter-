@@ -201,10 +201,10 @@ def main():
             all_tr+=setups(sym,kk,tfh)+smt_setups(sym,kk,tfh)
         all_tr+=crt_setups(sym,k)                   # CRT يحتاج الساعية، فيُمسح مرّة لكل عملة
     all_tr.sort(key=lambda x:x["armed"])
-    S.breadth(all_tr,"armed")                       # الاتّساع يحتاج كل الإعدادات
+    cut=S.breadth(all_tr,"armed")                   # الاتّساع يُعَدّ على 4C وحده، وعتبته وسيطه
     for t in all_tr:
         if t.get("kind")=="crt": continue           # وزن CRT ثابت كما تحقّقنا منه
-        t["weight"]=round(S.wgt(t["tf"],t["late"],t["smt"],1 if t["breadth"]>=S.BRCUT else 0,t["div"],t["weak"]),2)
+        t["weight"]=round(S.wgt(t["tf"],t["late"],t["smt"],1 if t["breadth"]>=cut else 0,t["div"],t["weak"]),2)
     # ---- سقف التعرّض: تُتخطّى الصفقة إذا كان إجمالي المخاطر المفتوحة + مخاطرتها يتجاوز السقف ----
     # قرار سببي: يُتّخذ لحظة التعبئة بما هو معلوم عندها فقط. نفس منطق المحاكاة الخلفية.
     for t in all_tr: t["capped"]=False
