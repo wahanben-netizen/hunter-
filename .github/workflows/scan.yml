@@ -1,7 +1,9 @@
 name: HUNTER scan
 on:
   schedule:
-    - cron: "17 * * * *"
+    # مرّتان في الساعة: GitHub يؤخّر المهامّ المجدولة أو يُسقطها عند الازدحام،
+    # وقياس 1 جانفي أظهر فجوات 5-8 ساعات بجدولة واحدة. الثانية تمسك ما تسقطه الأولى.
+    - cron: "17,47 * * * *"
   workflow_dispatch:
 permissions:
   contents: write
