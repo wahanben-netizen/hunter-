@@ -487,7 +487,9 @@ function render(){
   $("phd").innerHTML=SRV
     ? `<b style="color:${JR.verdict==="نجح"?C.up:(JR.verdict==="يخدم"?C.ink:C.down)}">${esc(JR.verdict)}</b>`+
       ` · ${JR.n_closed} مغلقة · ${JR.n_open} تخدم`+(JR.win_rate!=null?` · <span class="nb"><span class="iso">${JR.win_rate}%</span> فوز</span>`:"")+
-      ` · <span class="nb">تراجع <span class="iso">${JR.max_dd_pct}%</span></span>`
+      ` · <span class="nb">تراجع <span class="iso">${JR.max_dd_pct}%</span></span>`+
+      (JR.open_exposure_pct!=null?` · <span class="nb">تعرّض <span class="iso">${JR.open_exposure_pct}%</span>/<span class="iso">${JR.exposure_cap_pct}%</span></span>`:"")+
+      (JR.n_capped?` · <span class="nb">${JR.n_capped} متخطّاة بالسقف</span>`:"")
     : `${nw+nl} مغلقة · ${nLive} تخدم`;
   $("heq").innerHTML=`${esc(Math.round(eq).toLocaleString("en-US"))}`+
     (tgt?` <small>/ ${esc(Math.round(tgt).toLocaleString("en-US"))}</small>`:"");
@@ -611,7 +613,7 @@ function fromSignals(list){
 }
 function fromJournal(j){
   const st=j.start;
-  return (j.trades||[]).map(x=>({
+  return (j.trades||[]).filter(x=>!x.capped).map(x=>({   // المتخطّاة بسقف التعرّض لا تُعرض كصفقات
     id:x.id,sym:x.sym,tf:String(x.tf),dir:String(x.dir),
     status:(x.R!=null?"closed":(x.fill?"open":"pending")),
     entry:x.entry,stop:x.stop,target:x.target,armedAt:x.armed,fillAt:x.fill,

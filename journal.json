@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-01 11:16 UTC",
+ "updated": "2027-01-01 14:10 UTC",
  "start": "2026-12-30",
  "account": 10000.0,
  "phase": 1,
@@ -15,10 +15,13 @@
  "hit_target": null,
  "breach_floor": null,
  "breach_day": null,
- "n_total": 40,
+ "n_total": 41,
  "n_closed": 7,
  "n_open": 3,
- "n_pending": 30,
+ "n_pending": 31,
+ "exposure_cap_pct": 10.0,
+ "n_capped": 0,
+ "open_exposure_pct": 2.81,
  "win_rate": 14.3,
  "days": {
   "2026-12-30": {
@@ -60,7 +63,8 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 0
+   "breadth": 0,
+   "capped": false
   },
   {
    "id": "DASH_4_1798588800",
@@ -81,7 +85,8 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 0
+   "breadth": 0,
+   "capped": false
   },
   {
    "id": "SDASH_4_1798588800",
@@ -103,7 +108,8 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 0
+   "breadth": 0,
+   "capped": false
   },
   {
    "id": "SDOT_4_1798588800",
@@ -125,7 +131,8 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 0
+   "breadth": 0,
+   "capped": false
   },
   {
    "id": "SICP_8_1798588800",
@@ -147,7 +154,8 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 0
+   "breadth": 0,
+   "capped": false
   },
   {
    "id": "SMANA_6_1798588800",
@@ -169,7 +177,8 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 0
+   "breadth": 0,
+   "capped": false
   },
   {
    "id": "SUNI_8_1798588800",
@@ -191,7 +200,8 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 0
+   "breadth": 0,
+   "capped": false
   },
   {
    "id": "SDASH_6_1798610400",
@@ -213,7 +223,8 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 7
+   "breadth": 7,
+   "capped": false
   },
   {
    "id": "SADA_4_1798617600",
@@ -235,7 +246,8 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 8
+   "breadth": 8,
+   "capped": false
   },
   {
    "id": "SDASH_8_1798617600",
@@ -257,7 +269,8 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 8
+   "breadth": 8,
+   "capped": false
   },
   {
    "id": "SMANA_8_1798617600",
@@ -279,7 +292,8 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 8
+   "breadth": 8,
+   "capped": false
   },
   {
    "id": "SAVAX_4_1798632000",
@@ -301,7 +315,8 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 11
+   "breadth": 11,
+   "capped": false
   },
   {
    "id": "SDOT_6_1798632000",
@@ -323,7 +338,8 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 11
+   "breadth": 11,
+   "capped": false
   },
   {
    "id": "SETC_4_1798632000",
@@ -345,7 +361,8 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 11
+   "breadth": 11,
+   "capped": false
   },
   {
    "id": "SXTZ_4_1798632000",
@@ -367,7 +384,8 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 11
+   "breadth": 11,
+   "capped": false
   },
   {
    "id": "SDOGE_4_1798646400",
@@ -389,7 +407,8 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 15
+   "breadth": 15,
+   "capped": false
   },
   {
    "id": "UNI_8_1798646400",
@@ -410,7 +429,8 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 15
+   "breadth": 15,
+   "capped": false
   },
   {
    "id": "SAAVE_4_1798675200",
@@ -432,7 +452,8 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 17
+   "breadth": 17,
+   "capped": false
   },
   {
    "id": "SADA_6_1798675200",
@@ -454,7 +475,8 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 17
+   "breadth": 17,
+   "capped": false
   },
   {
    "id": "SADA_8_1798675200",
@@ -476,7 +498,8 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 17
+   "breadth": 17,
+   "capped": false
   },
   {
    "id": "SDOGE_4_1798675200",
@@ -498,7 +521,8 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 17
+   "breadth": 17,
+   "capped": false
   },
   {
    "id": "SDOT_8_1798675200",
@@ -520,7 +544,8 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 17
+   "breadth": 17,
+   "capped": false
   },
   {
    "id": "SLINK_4_1798675200",
@@ -542,7 +567,8 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 17
+   "breadth": 17,
+   "capped": false
   },
   {
    "id": "SMANA_6_1798675200",
@@ -564,7 +590,8 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 17
+   "breadth": 17,
+   "capped": false
   },
   {
    "id": "SMANA_8_1798675200",
@@ -586,7 +613,8 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 17
+   "breadth": 17,
+   "capped": false
   },
   {
    "id": "SXTZ_6_1798675200",
@@ -608,7 +636,8 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 17
+   "breadth": 17,
+   "capped": false
   },
   {
    "id": "SXTZ_8_1798675200",
@@ -630,7 +659,8 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 17
+   "breadth": 17,
+   "capped": false
   },
   {
    "id": "SXLM_4_1798689600",
@@ -652,7 +682,8 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 27
+   "breadth": 27,
+   "capped": false
   },
   {
    "id": "SAVAX_6_1798696800",
@@ -674,7 +705,8 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 28
+   "breadth": 28,
+   "capped": false
   },
   {
    "id": "SDOGE_6_1798696800",
@@ -696,7 +728,8 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 28
+   "breadth": 28,
+   "capped": false
   },
   {
    "id": "SETC_6_1798696800",
@@ -718,7 +751,8 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 28
+   "breadth": 28,
+   "capped": false
   },
   {
    "id": "SGRT_6_1798696800",
@@ -740,7 +774,8 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 28
+   "breadth": 28,
+   "capped": false
   },
   {
    "id": "SLINK_6_1798696800",
@@ -762,7 +797,8 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 28
+   "breadth": 28,
+   "capped": false
   },
   {
    "id": "SLTC_6_1798696800",
@@ -784,7 +820,8 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 28
+   "breadth": 28,
+   "capped": false
   },
   {
    "id": "SAVAX_8_1798704000",
@@ -806,7 +843,8 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 34
+   "breadth": 34,
+   "capped": false
   },
   {
    "id": "SGRT_8_1798704000",
@@ -828,7 +866,8 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 34
+   "breadth": 34,
+   "capped": false
   },
   {
    "id": "LINK_4_1798761600",
@@ -849,7 +888,8 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 36
+   "breadth": 36,
+   "capped": false
   },
   {
    "id": "SAND_4_1798761600",
@@ -870,7 +910,8 @@
    "late": false,
    "div": 1,
    "weak": 0,
-   "breadth": 36
+   "breadth": 36,
+   "capped": false
   },
   {
    "id": "AAVE_4_1798776000",
@@ -891,7 +932,8 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 38
+   "breadth": 38,
+   "capped": false
   },
   {
    "id": "DOT_4_1798776000",
@@ -912,7 +954,30 @@
    "late": false,
    "div": 0,
    "weak": 0,
-   "breadth": 38
+   "breadth": 38,
+   "capped": false
+  },
+  {
+   "id": "AAVE_6_1798783200",
+   "sym": "AAVE",
+   "tf": 6,
+   "dir": -1,
+   "weight": 0.4,
+   "entry": 89.24,
+   "stop": 100.13,
+   "target": 80.08999999999997,
+   "p0": 99.26,
+   "armed": 1798783200,
+   "fill": null,
+   "exit": null,
+   "why": null,
+   "R": null,
+   "smt": 0,
+   "late": false,
+   "div": 0,
+   "weak": 0,
+   "breadth": 40,
+   "capped": false
   }
  ]
 }

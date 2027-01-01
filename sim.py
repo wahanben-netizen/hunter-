@@ -10,6 +10,7 @@ START=dt.datetime.strptime(CFG["start"],"%Y-%m-%d").replace(tzinfo=dt.timezone.u
 ACC=float(CFG["account"]); RISK=float(CFG["risk_pct"])/100.0
 PHASE=int(CFG["phase"]); TGT=ACC*(1.10 if PHASE==1 else 1.05)
 FLOOR=ACC*0.90; DAYCAP=ACC*0.05
+EXPCAP=float(CFG.get("exposure_cap_pct",10.0))/100.0   # سقف إجمالي المخاطر المفتوحة معاً
 BE_R,FAILB,CUT=0.8,5,0.5
 
 def setups(sym,k,tfh):
@@ -148,10 +149,22 @@ def main():
     S.breadth(all_tr,"armed")                       # الاتّساع يحتاج كل الإعدادات
     for t in all_tr:
         t["weight"]=round(S.wgt(t["tf"],t["late"],t["smt"],1 if t["breadth"]>=S.BRCUT else 0,t["div"],t["weak"]),2)
+    # ---- سقف التعرّض: تُتخطّى الصفقة إذا كان إجمالي المخاطر المفتوحة + مخاطرتها يتجاوز السقف ----
+    # قرار سببي: يُتّخذ لحظة التعبئة بما هو معلوم عندها فقط. نفس منطق المحاكاة الخلفية.
+    for t in all_tr: t["capped"]=False
+    live=[]                                              # [(وقت الخروج, الوزن), ...]
+    for t in sorted((x for x in all_tr if x["fill"] is not None),key=lambda x:x["fill"]):
+        ft=t["fill"]
+        live=[o for o in live if o[0]>ft]                # أزِل ما أُغلق قبل هذه اللحظة
+        want=t["weight"]*RISK
+        if sum(o[1] for o in live)*RISK+want>EXPCAP+1e-12:
+            t["capped"]=True                             # تُتخطّى: لا تدخل الحساب
+        else:
+            live.append((t["exit"] if t["exit"] else float("inf"),t["weight"]))
     # ---- منحنى الرصيد ساعة بساعة ----
     pts={}
     for t in all_tr:
-        if t["fill"] is None: continue
+        if t["fill"] is None or t["capped"]: continue
         dollars=ACC*RISK*t["weight"]
         for ts,worst in t["path"]:
             pts.setdefault(ts,{"fl":0.0,"rz":0.0})["fl"]+=worst*dollars
@@ -170,9 +183,10 @@ def main():
         days[d]["close"]=round(bal,2)
         eq_min=min(eq_min,eq)
         if bal>=TGT and not hit_target: hit_target=d
-    closed=[t for t in all_tr if t["R"] is not None]
-    openx=[t for t in all_tr if t["fill"] and t["R"] is None]
+    closed=[t for t in all_tr if t["R"] is not None and not t["capped"]]
+    openx=[t for t in all_tr if t["fill"] and t["R"] is None and not t["capped"]]
     pend=[t for t in all_tr if not t["fill"]]
+    capped=[t for t in all_tr if t["capped"]]
     wins=[t for t in closed if t["R"]>0]
     verdict=("نجح" if hit_target else ("خُرقت الأرضية" if breach_floor else
              ("خُرق الحدّ اليومي" if breach_day else "يخدم")))
@@ -183,11 +197,15 @@ def main():
         max_dd=round(ACC-eq_min,2),max_dd_pct=round(100*(ACC-eq_min)/ACC,2),
         verdict=verdict,hit_target=hit_target,breach_floor=breach_floor,breach_day=breach_day,
         n_total=len(all_tr),n_closed=len(closed),n_open=len(openx),n_pending=len(pend),
+        exposure_cap_pct=round(100*EXPCAP,2),n_capped=len(capped),
+        open_exposure_pct=round(100*RISK*sum(t["weight"] for t in openx),2),
         win_rate=(round(100*len(wins)/len(closed),1) if closed else None),
         days=days,
         trades=[{kk:vv for kk,vv in t.items() if kk!="path"} for t in all_tr])
     json.dump(out,open("journal.json","w"),ensure_ascii=False,indent=1)
     print(f"المحاكاة: {verdict} · رصيد {bal:,.0f} · أقصى تراجع {out['max_dd_pct']}% · "
           f"{len(closed)} مغلقة ({out['win_rate']}% فوز) · {len(openx)} مفتوحة · {len(days)} يوم")
+    print(f"سقف التعرّض {100*EXPCAP:.0f}% · تُخطّيت {len(capped)} صفقة · "
+          f"التعرّض المفتوح الآن {out['open_exposure_pct']}%")
 
 if __name__=="__main__": main()
