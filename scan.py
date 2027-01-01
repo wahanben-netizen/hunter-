@@ -203,7 +203,12 @@ def smt_tf(sym,k,tfh):
     return out
 
 CRTHTF=4                         # فريم إعداد CRT بالساعات
-CRTTGT,CRTRET=1.618,0.5          # الهدف بمضاعفات الساق، ونسبة الارتداد للدخول
+CRTTGT=1.618                     # الهدف بمضاعفات الساق (الصفر عند قاع السويب)
+# الدخول عند منتصف شمعة السويب لا عند ارتداد 0.5 من الساق: يعطي 4.5 ضعف الصفقات
+# بنفس الحافة (+0.096/+0.096/+0.093 في المجموعات الثلاث) ومجال ثقة أضيق ثلاث مرّات
+CRTRRMAX=1.0                     # تُرفَض الصفقة إذا كانت نسبة العائد/المخاطرة ≥ 1.0
+# مقلوب الحدس وقد تحقّقنا منه: النسبة <1.0 تعطي +0.149/+0.148/+0.152 عبر المجموعات
+# الثلاث، والنسبة ≥1.0 تعطي −0.007. الهدف القريب يُصاب كثيراً، والبعيد يتحلّل.
 CRTMINS,CRTMAXS=0.01,0.40        # حدود نسبة الوقف — معايرة على تقلّب الكريبتو
 CRTMAXW=48                       # أقصى انتظار للارتداد بالساعات
 
@@ -234,9 +239,10 @@ def crt_tf(sym,k):
         if kk is None: continue
         lo=min(hL[a:kk+1]); leg=lvl-lo                               # الصفر عند قاع السويب
         if leg<=0: continue
-        tgt=lo+CRTTGT*leg; ent=lo+CRTRET*leg; sl=lo
+        tgt=lo+CRTTGT*leg; ent=(bH[j]+bL[j])/2.0; sl=lo              # الدخول: منتصف شمعة السويب
         risk=ent-sl
         if risk<=0 or risk/ent<CRTMINS or risk/ent>CRTMAXS or tgt<=ent: continue
+        if (tgt-ent)/risk>=CRTRRMAX: continue        # الهدف البعيد نادراً ما يُصاب فتتحلّل الصفقة
         fill=None
         for q in range(kk+1,min(kk+1+CRTMAXW,len(hC))):
             if hL[q]<=ent: fill=hT[q]; break

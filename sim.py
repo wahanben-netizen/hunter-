@@ -144,7 +144,7 @@ def crt_setups(sym,k):
     if big and big[-1][0]+S.CRTHTF*3600>time.time(): big=big[:-1]
     if len(big)<60: return []
     bT=[int(x[0]) for x in big]; bO=[x[1] for x in big]
-    bL=[x[3] for x in big]; bC=[x[4] for x in big]
+    bH=[x[2] for x in big]; bL=[x[3] for x in big]; bC=[x[4] for x in big]
     out=[]
     for i in range(1,len(big)-1):
         if not (bC[i]<bO[i] and bL[i]<min(bO[i],bC[i])): continue
@@ -160,8 +160,9 @@ def crt_setups(sym,k):
         if kk is None: continue
         lo=min(hL[a:kk+1]); leg=lvl-lo
         if leg<=0: continue
-        tgt=lo+S.CRTTGT*leg; ent=lo+S.CRTRET*leg; sl0=lo; risk=ent-sl0
+        tgt=lo+S.CRTTGT*leg; ent=(bH[j]+bL[j])/2.0; sl0=lo; risk=ent-sl0   # الدخول: منتصف شمعة السويب
         if risk<=0 or risk/ent<S.CRTMINS or risk/ent>S.CRTMAXS or tgt<=ent: continue
+        if (tgt-ent)/risk>=S.CRTRRMAX: continue      # الهدف البعيد نادراً ما يُصاب
         if hT[kk]<START: continue
         rec=dict(id=f"C{sym}_{S.CRTHTF}_{int(hT[kk])}",sym=sym,tf=S.CRTHTF,dir=1,kind="crt",
                  weight=round(S.LAD[S.CRTHTF],2),
