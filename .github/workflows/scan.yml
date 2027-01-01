@@ -16,6 +16,10 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+      - name: ختم البناء
+        run: |
+          B=$(date -u +%Y%m%d-%H%M)
+          sed -i -E "s/20[0-9]{6}-[0-9]{4}/$B/g" index.html sw.js
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
