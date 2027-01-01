@@ -223,12 +223,23 @@ NONCRYPTO={
  "US2000":("^RUT","indices"), "GER40":("^GDAXI","indices"),
  "UK100":("^FTSE","indices"), "JP225":("^N225","indices"),
  "USOIL":("CL=F","energy"), "UKOIL":("BZ=F","energy"), "NATGAS":("NG=F","energy"),
+ # أزواج متقاطعة — تكلفتها محقَّقة من صور MT5 (EURCHF و GBPJPY): عمولة 2.5$/لوت ذهاباً
+ # وإياباً ≈ 0.48 نقطة، وسواب الشراء موجب (+0.36% و+0.43%/سنة) لأنّ CRT شراء فقط.
+ # تُنمذَج بفرق 1.8 نقطة وحمل صفر — متحفّظ، والحمل الحقيقي لصالحنا.
+ "EURJPY":("EURJPY=X","cross"), "GBPJPY":("GBPJPY=X","cross"), "EURGBP":("EURGBP=X","cross"),
+ "AUDJPY":("AUDJPY=X","cross"), "CHFJPY":("CHFJPY=X","cross"), "CADJPY":("CADJPY=X","cross"),
+ "NZDJPY":("NZDJPY=X","cross"), "EURAUD":("EURAUD=X","cross"), "EURCHF":("EURCHF=X","cross"),
+ "EURCAD":("EURCAD=X","cross"), "EURNZD":("EURNZD=X","cross"), "GBPAUD":("GBPAUD=X","cross"),
+ "GBPCAD":("GBPCAD=X","cross"), "GBPCHF":("GBPCHF=X","cross"), "GBPNZD":("GBPNZD=X","cross"),
+ "AUDCAD":("AUDCAD=X","cross"), "AUDCHF":("AUDCHF=X","cross"), "AUDNZD":("AUDNZD=X","cross"),
+ "NZDUSD":("NZDUSD=X","cross"), "NZDCAD":("NZDCAD=X","cross"), "NZDCHF":("NZDCHF=X","cross"),
+ "CADCHF":("CADCHF=X","cross"),
 }
 # حدود نسبة الوقف معايَرة بالتقلّب: نفس نسبة الكريبتو (0.534× و21.4× للمدى الوسيط لشمعة 4س)
 # لأنّ فلتراً معايراً على تقلّب سوق يصير تحيّزاً صامتاً في سوق آخر — مدى الفوركس تُسع مدى الكريبتو
 CLS={"crypto":(0.0100,0.400,6.5,30.0), "fx":(0.00111,0.0446,0.6,3.0),
      "metals":(0.00495,0.198,0.8,6.0), "indices":(0.00250,0.100,0.8,6.0),
-     "energy":(0.00688,0.276,1.2,8.0)}   # (أدنى وقف، أقصى وقف، عمولة بنقاط، تمويل %/سنة)
+     "energy":(0.00688,0.276,1.2,8.0), "cross":(0.00131,0.0523,1.8,0.0)}   # (أدنى وقف، أقصى وقف، عمولة بنقاط، تمويل %/سنة)
 
 def yahoo(tick):
     """شمعات ساعية من Yahoo — 730 يوماً في طلب واحد، بلا مفتاح."""
