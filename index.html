@@ -481,7 +481,9 @@ function render(){
   const D=noteEquity(eq,bal);
   const today=cetDay();
   const SD=SRV&&JR.days?JR.days[today]:null;
-  const dayLoss=SD?Math.max(0,SD.open-Math.min(SD.min,eq)):Math.max(0,D.open-D.min);
+  // بلا صفقة معبّأة لا يمكن أن توجد خسارة يومية مهما قال سجلّ المتصفّح
+  const noTrades=SRV&&!JR.n_closed&&!JR.n_open;
+  const dayLoss=noTrades?0:(SD?Math.max(0,SD.open-Math.min(SD.min,eq)):Math.max(0,D.open-D.min));
   const tgt=SRV?JR.target:(P.t!=null?CFG.acc*(1+P.t):null);
   $("phl").innerHTML=`<b>${esc(P.n)}</b>`+(P.t!=null?` · الهدف <span class="iso">+${Math.round(P.t*100)}%</span>`:"");
   $("phd").innerHTML=SRV
@@ -658,14 +660,19 @@ async function tick(){
   stamp();
 }
 const PRICE={};
-const DK="hunter.days.v1";
+// المفتاح يحمل تاريخ بداية التحدي: تبديل البداية يُبطل سجلّ اليوم المخزَّن
+// في الهاتف، وإلا بقيت خسارة يوم من إعداد قديم محسوبةً على حساب جديد.
+// المفتاح يحمل تاريخ بداية التحدي ويُقيَّم وقت الاستعمال لا وقت التعريف
+// (CFG.st يُملأ بعد جلب config.json): تبديل البداية يُبطل سجلّ اليوم
+// المخزَّن في الهاتف، وإلا بقيت خسارة يوم من إعداد قديم على حساب جديد.
+const DK=()=>"hunter.days."+((typeof JR!=="undefined"&&JR&&JR.start)||(CFG&&CFG.st)||"v1");
 function cetDay(ts){const d=new Date((ts||Date.now())-(-60*60*1000));return d.toISOString().slice(0,10)}
-function dayLog(){try{return JSON.parse(localStorage.getItem(DK)||"{}")}catch(e){return {}}}
+function dayLog(){try{return JSON.parse(localStorage.getItem(DK())||"{}")}catch(e){return {}}}
 function noteEquity(eq,bal){
   const k=cetDay(),L=dayLog();
   if(!L[k])L[k]={open:bal,min:eq,max:eq};
   L[k].min=Math.min(L[k].min,eq); L[k].max=Math.max(L[k].max,eq);
-  try{localStorage.setItem(DK,JSON.stringify(L))}catch(e){}
+  try{localStorage.setItem(DK(),JSON.stringify(L))}catch(e){}
   return L[k];
 }
 function stamp(){
