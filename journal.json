@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-02 02:59 UTC",
+ "updated": "2027-01-02 10:26 UTC",
  "start": "2027-01-02",
  "account": 10000.0,
  "phase": 1,
@@ -15,14 +15,38 @@
  "hit_target": null,
  "breach_floor": null,
  "breach_day": null,
- "n_total": 0,
+ "n_total": 1,
  "n_closed": 0,
  "n_open": 0,
- "n_pending": 0,
+ "n_pending": 1,
  "exposure_cap_pct": 10.0,
  "n_capped": 0,
  "open_exposure_pct": 0.0,
  "win_rate": null,
  "days": {},
- "trades": []
+ "trades": [
+  {
+   "id": "SNEAR_4_1798862400",
+   "sym": "NEAR",
+   "tf": 4,
+   "dir": -1,
+   "kind": "smt",
+   "weight": 0.5,
+   "entry": 2.071,
+   "stop": 2.7405,
+   "target": 0.06250000000000089,
+   "p0": 2.3005,
+   "armed": 1798862400,
+   "fill": null,
+   "exit": null,
+   "why": null,
+   "R": null,
+   "smt": 1,
+   "late": false,
+   "div": 0,
+   "weak": 0,
+   "breadth": 0,
+   "capped": false
+  }
+ ]
 }
