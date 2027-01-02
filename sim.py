@@ -201,8 +201,10 @@ def main():
             kk=S.agg(k,tfh*3600)
             if kk and kk[-1][0]+tfh*3600>time.time(): kk=kk[:-1]
             all_tr+=setups(sym,kk,tfh)+smt_setups(sym,kk,tfh)
-        all_tr+=crt_setups(sym,k)                   # CRT يحتاج الساعية، فيُمسح مرّة لكل عملة
-    for nm,(tick,cls) in S.NONCRYPTO.items():       # الفوركس والمعادن والمؤشّرات والطاقة
+        # CRT والأدوات الـ42 مطفأتان (انظر scan.py): حافّة CRT السببية صفر،
+        # و4C على غير الكريبتو خاسرة. المفتاحان في scan.py باش يبقى المصدر واحداً.
+        if S.CRT_ON: all_tr+=crt_setups(sym,k)
+    for nm,(tick,cls) in (S.NONCRYPTO.items() if S.NC_ON else ()):
         kk=S.yahoo(tick)
         if len(kk)>=1500:
             last_price[nm]=kk[-1][4]; all_tr+=crt_setups(nm,kk,cls)

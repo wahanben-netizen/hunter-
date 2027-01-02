@@ -202,6 +202,8 @@ def smt_tf(sym,k,tfh):
             weight=round(wgt(tfh,late,1,1),2),ratio=round(risk/pA,3),smt=1,late=late,div=0,weak=0,hrel=1.0))
     return out
 
+CRT_ON=False      # CRT: حافّة صفر بعد إصلاح نظر-للأمام ⟹ مطفأة
+NC_ON=False       # 42 أداة غير كريبتو: كانت CRT وحدها ⟹ مطفأة
 CRTHTF=4                         # فريم إعداد CRT بالساعات
 CRTTGT=1.618                     # الهدف بمضاعفات الساق (الصفر عند قاع السويب)
 # الدخول عند منتصف شمعة السويب لا عند ارتداد 0.5 من الساق: يعطي 4.5 ضعف الصفقات
@@ -331,7 +333,9 @@ def main():
                 series[f"{sym}_{tfh}"]={"key":f"{sym}_{tfh}","sym":sym,"tf":tfh,
                     "candles":[[int(x[0]),round(x[1],8),round(x[2],8),round(x[3],8),round(x[4],8)] for x in kk[-60:]],
                     "last":round(kk[-1][4],8)}
-        c=crt_tf(sym,k)                             # CRT يحتاج الساعية والمجمّعة معاً، فيُمسح مرّة لكل عملة
+        # CRT مطفأة: حافّتها السببية +0.003 إلى -0.004 (كانت +0.154 بعلّة نظر-للأمام:
+        # 72% من صفقاتها كانت تُحلّ داخل شمعة الدخول، والـOHLC لا يحمل ترتيب القمّة والقاع).
+        c=crt_tf(sym,k) if CRT_ON else []
         if c:
             got+=c
             if f"{sym}_{CRTHTF}" not in series:
@@ -342,7 +346,9 @@ def main():
                     "last":round(kk[-1][4],8)}
         sigs+=got
         print(f"{sym}: {len(got)} إشارة")
-    for nm,(tick,cls) in NONCRYPTO.items():               # الفوركس والمعادن والمؤشّرات والطاقة
+    # الأدوات الـ42 مطفأة: كانت تُمسح بـCRT وحدها (باطلة)، و4C عليها خاسرة
+    # (-0.039 · PF 0.79) حتى بحدود وقف معايَرة حسب تقلّب كل فئة.
+    for nm,(tick,cls) in (NONCRYPTO.items() if NC_ON else ()):
         kk=yahoo(tick)
         if len(kk)<1500: print("تخطّي",nm,len(kk)); continue
         c=crt_tf(nm,kk,cls)
