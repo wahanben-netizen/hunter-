@@ -58,7 +58,10 @@ def breadth(sigs,key='armedAt'):
         x['breadth']=bisect.bisect_left(a,t)-bisect.bisect_left(a,t-BRWIN)
     c=sorted(x['breadth'] for x in base)
     return (c[len(c)//2] if c else BRCUT)
-NEED_H=3400                      # ساعة من التاريخ لكل عملة
+NEED_H=6000                      # ساعة من التاريخ لكل عملة
+# كانت 3400: تعطي 283 شمعة على فريم 12 ساعة، وscan_tf يرفض أي سلسلة أقصر من 360
+# ⟹ فريم 12 ساعة كان يرجع فارغاً دائماً. 6000 ساعة = 500 شمعة على 12 ساعة.
+# تحقّق تفاضلي ضدّ ماسح البحث بمسح كل ساعة: 0% صفقات مفقودة على كل الفريمات.
 
 def get(u,tries=4):
     for t in range(tries):
