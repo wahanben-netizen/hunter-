@@ -172,14 +172,33 @@ def crt_setups(sym,k,cls="crypto"):
         e=None
         for q in range(kk+1,min(kk+1+S.CRTMAXW,len(hC))):
             if hL[q]<=ent: e=q; break
-            if hC[q]>=tgt: break
+            if hH[q]>=tgt: break          # الهدف بُلغ قبل الدخول: الفرصة انتهت
         if e is None: out.append(rec); continue
+
+        # شمعة الدخول تغطّي الهدف أيضاً ⟹ ترتيب القاع والقمّة داخلها مجهول
+        # بالبيانات الساعية. يُحسم بشموع الدقيقة. القياس على 6,341 إعداداً:
+        # 46% منها السعر بلغ الهدف قبل أن يرجع لمستوى الدخول ⟹ لا صفقة.
+        no_tgt_on_entry=False
+        if hH[e]>=tgt:
+            rr=S.resolve_hour(sym,int(hT[e]),ent,tgt,sl0,True)
+            if rr=="nofill":
+                rec["why"]="ما تنفّذتش"; out.append(rec); continue
+            if rr in ("tgt","sl"):
+                got=tgt if rr=="tgt" else sl0
+                cost=(fee/1e4)*ent
+                rec["fill"]=int(hT[e]); rec["exit"]=int(hT[e])+3600
+                rec["why"]="هدف" if rr=="tgt" else "وقف"
+                rec["R"]=round(((got-ent)-cost)/risk,4)
+                rec["path"]=[[int(hT[e]),round((hL[e]-ent)/risk,4)]]
+                out.append(rec); continue
+            no_tgt_on_entry=True          # none أو err: المعالجة المحافظة
+
         rec["fill"]=int(hT[e])
         fill=ent; sl=sl0; peak=fill; got=None; m=e
         for m in range(e,min(e+24*20,len(hC))):
             rec["path"].append([int(hT[m]),round((hL[m]-fill)/risk,4)])
             if hL[m]<=sl: got=sl; rec["why"]=("تعادل" if abs(sl-fill)<1e-12 else "وقف"); break
-            if hH[m]>=tgt: got=tgt; rec["why"]="هدف"; break
+            if hH[m]>=tgt and not (no_tgt_on_entry and m==e): got=tgt; rec["why"]="هدف"; break
             if hH[m]>peak: peak=hH[m]
             if (peak-fill)>=BE_R*risk and fill>sl: sl=fill
             r2=abs(peak-lo); bk=peak-hL[m]

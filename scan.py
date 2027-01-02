@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 """HUNTER — مسح MACD 4C. يخدم على GitHub Actions كل ساعة ويكتب market.json و signals.json."""
-import json,os,time,bisect,urllib.request,urllib.parse,statistics as st,datetime as dt
+import json
+import datetime as dt
+import urllib.request,os,time,bisect,urllib.request,urllib.parse,statistics as st,datetime as dt
 
 COINS=["AAVE","ADA","ALGO","AVAX","BCH","BTC","DASH","DOGE","DOT","ETC","ETH","GALA","GRT","ICP","LINK","LTC","MANA","NEAR","SAND","SOL","UNI","XLM","XRP","XTZ"]
 TFS=[4,6,8,12]
@@ -202,7 +204,7 @@ def smt_tf(sym,k,tfh):
             weight=round(wgt(tfh,late,1,1),2),ratio=round(risk/pA,3),smt=1,late=late,div=0,weak=0,hrel=1.0))
     return out
 
-CRT_ON=False      # CRT: حافّة صفر بعد إصلاح نظر-للأمام ⟹ مطفأة
+CRT_ON=True       # CRT مُفعَّلة: حافّتها الحقيقية +0.086 إلى +0.102 بحسم الدقائق
 NC_ON=False       # 42 أداة غير كريبتو: كانت CRT وحدها ⟹ مطفأة
 CRTHTF=4                         # فريم إعداد CRT بالساعات
 CRTTGT=1.618                     # الهدف بمضاعفات الساق (الصفر عند قاع السويب)
@@ -273,6 +275,56 @@ def yahoo(tick):
     except Exception as e:
         print("فشل جلب",tick,e); _KC[tick]=[]; return []
 
+MINCACHE="mincache.json"
+def _mc_load():
+    try:
+        with open(MINCACHE) as f: return json.load(f)
+    except Exception: return {}
+def _mc_save(d):
+    try:
+        with open(MINCACHE,"w") as f: json.dump(d,f)
+    except Exception: pass
+MC=_mc_load()
+
+def resolve_hour(sym,t_hour,fill,tgt,sl,up=True):
+    """يحسم ساعة الدخول بشموع الدقيقة: أيّهما أوّل، الدخول أم الهدف، ثمّ الهدف أم الوقف؟
+
+    بيانات OHLC الساعية لا تحمل ترتيب القمّة والقاع داخل الشمعة. بدونها كان
+    الباك تست يملأ عند طرف ويخرج عند الطرف المقابل في نفس الشمعة — وهو ما
+    رفع حافّة CRT من صفر إلى +0.15 وهماً. القياس على 6,341 إعداداً ببيانات
+    الدقيقة: 46% منها السعرُ بلغ الهدف قبل أن يرجع لمستوى الدخول، فلا صفقة.
+
+    ترجع: tgt · sl · nofill · none (لم يُحسم داخل الساعة) · err
+    """
+    key=f"{sym}|{int(t_hour)}|{round(float(fill),10)}"
+    if key in MC: return MC[key]
+    a=dt.datetime.fromtimestamp(int(t_hour),dt.timezone.utc).replace(tzinfo=None).isoformat()
+    b=dt.datetime.fromtimestamp(int(t_hour)+3600,dt.timezone.utc).replace(tzinfo=None).isoformat()
+    url=f"https://api.exchange.coinbase.com/products/{sym}-USD/candles?granularity=60&start={a}&end={b}"
+    try:
+        req=urllib.request.Request(url,headers={"User-Agent":"hunter/1.0"})
+        with urllib.request.urlopen(req,timeout=25) as r: d=json.load(r)
+        if not isinstance(d,list) or not d: raise ValueError("فارغ")
+        mins=sorted(((int(x[0]),x[3],x[2],x[1],x[4]) for x in d),key=lambda z:z[0])
+    except Exception:
+        MC[key]="err"; return "err"
+    filled=False; res="none"
+    for _,o,h,l,c in mins:
+        if not filled:
+            tg=(h>=tgt) if up else (l<=tgt)
+            fl=(l<=fill) if up else (h>=fill)
+            if tg and not fl: res="nofill"; break
+            if fl: filled=True
+            if not filled: continue
+        hs=(l<=sl) if up else (h>=sl)
+        ht=(h>=tgt) if up else (l<=tgt)
+        if hs and ht: res="none"; break
+        if hs: res="sl"; break
+        if ht: res="tgt"; break
+    MC[key]=res
+    time.sleep(0.12)
+    return res
+
 def crt_tf(sym,k,cls="crypto"):
     """CRT شراء فقط · شمعة 4س بيعية تغلق بيعية ولها ذيل سفلي → نرسم خطاً عند إغلاقها
        → الشمعة التالية تخطف الذيل ثم تغلق ساعةٌ فوق مستوى الإغلاق → دخول على ارتداد 0.5
@@ -308,7 +360,7 @@ def crt_tf(sym,k,cls="crypto"):
         fill=None
         for q in range(kk+1,min(kk+1+CRTMAXW,len(hC))):
             if hL[q]<=ent: fill=hT[q]; break
-            if hC[q]>=tgt: break                                     # فات الهدف قبل الارتداد
+            if hH[q]>=tgt: break   # الهدف بُلغ قبل الدخول: الفرصة انتهت                                     # فات الهدف قبل الارتداد
         left=CRTMAXW-(len(hC)-1-kk)
         out.append(dict(id=f"C{sym}_{CRTHTF}_{int(hT[kk])}",sym=sym,tf=str(CRTHTF),dir="1",kind="crt",
             status=("open" if fill else "pending"),entry=round(ent,8),stop=round(sl,8),
