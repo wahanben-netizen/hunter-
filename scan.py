@@ -5,11 +5,14 @@ import datetime as dt
 import urllib.request,os,time,bisect,urllib.request,urllib.parse,statistics as st,datetime as dt
 
 COINS=["AAVE","ADA","ALGO","AVAX","BCH","BTC","DASH","DOGE","DOT","ETC","ETH","GALA","GRT","ICP","LINK","LTC","MANA","NEAR","SAND","SOL","UNI","XLM","XRP","XTZ"]
-TFS=[4,6,8,12]
+# 5 و7 و9 ساعات أُضيفت في 2 جانفي 2027: +27% صفقات بنفس الحافّة (+0.070 · PF 1.45)
+# ونجاح التحدي 80% ← 88%. القياس لكل فريم (R/شهر): 4س +0.50 · 5س +0.48 · 6س +0.37
+# · 7س +0.54 · 8س +0.74 · 9س +0.68 · 12س +0.53. و10س و24س حافّتهما صفر فاستُبعدتا.
+TFS=[4,5,6,7,8,9,12]
 RMIN,RMAX=0.618,1.13
 K,EXT,BE,FAILB,CUT=1.0,2.0,0.8,5,0.5
 MINSTOP,WAIT=0.03,40
-LAD={4:0.5,6:0.8,8:1.2,12:1.2}
+LAD={4:0.5,5:0.6,6:0.8,7:1.0,8:1.2,9:1.2,12:1.2}
 SMTLO=0.5                        # وزن الصفقة اللي ما فيهاش تباعد SMT مع بيتكوين
 BRLO=0.5                         # وزن الصفقة في سوق ضيّق الاتّساع
 BRCUT,BRWIN=5,3*86400            # اتّساع: إعدادات في 72س عبر العملات (معاير على 24 عملة)
